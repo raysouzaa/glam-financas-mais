@@ -1,0 +1,14 @@
+# Só as páginas públicas (apresentação, entrar e criar conta) entram na busca.
+User-agent: *
+Disallow: /cadastros
+Disallow: /lancamentos
+Disallow: /parcelas
+Disallow: /perfil
+Disallow: /auditoria
+Disallow: /admin
+Disallow: /esqueci-senha
+Disallow: /redefinir-senha
+Disallow: /email
+Allow: /
+
+Sitemap: https://glamfinancasmais.vyrasolutions.com.br/sitemap.xml

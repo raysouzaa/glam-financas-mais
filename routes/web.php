@@ -1,5 +1,5 @@
 <?php
-use App\Http\Controllers\{AuthController,FinanceController,RegisterController,CardDebtImportController,PasswordResetController,ProfileController};
+use App\Http\Controllers\{AuthController,FinanceController,RegisterController,CardDebtImportController,PasswordResetController,ProfileController,InicioController};
 use Illuminate\Support\Facades\Route;
 Route::middleware('guest')->group(function(){
  Route::get('/login',[AuthController::class,'loginPage'])->name('login');Route::post('/login',[AuthController::class,'login'])->middleware('throttle:5,1');
@@ -15,9 +15,10 @@ Route::middleware('guest')->group(function(){
 });
 // Link do e-mail de confirmação: assinado e com validade (a assinatura é conferida no controller).
 Route::get('/email/confirmar/{id}/{hash}',[RegisterController::class,'verify'])->middleware('throttle:6,1')->name('verification.verify');
+// Endereço principal: painel para quem está logado, apresentação do produto para visitantes.
+Route::get('/',InicioController::class)->name('dashboard');
 Route::middleware('auth')->group(function(){
  Route::post('/logout',[AuthController::class,'logout'])->name('logout');
- Route::get('/',[FinanceController::class,'dashboard'])->name('dashboard');
  Route::get('/cadastros',[FinanceController::class,'manage'])->name('manage');
  // Cada conta gerencia o próprio financeiro; os controllers conferem o dono (user_id) em toda leitura e escrita.
  Route::post('/lancamentos',[FinanceController::class,'storeTransaction'])->name('transactions.store');
