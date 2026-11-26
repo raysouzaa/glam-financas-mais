@@ -1,5 +1,5 @@
 <?php
-use App\Http\Controllers\{AuthController,FinanceController,RegisterController,CardDebtImportController,PasswordResetController,ProfileController,InicioController};
+use App\Http\Controllers\{AuthController,FinanceController,RegisterController,CardDebtImportController,PasswordResetController,ProfileController,InicioController,LegalController};
 use Illuminate\Support\Facades\Route;
 Route::middleware('guest')->group(function(){
  Route::get('/login',[AuthController::class,'loginPage'])->name('login');Route::post('/login',[AuthController::class,'login'])->middleware('throttle:5,1');
@@ -15,6 +15,9 @@ Route::middleware('guest')->group(function(){
 });
 // Link do e-mail de confirmação: assinado e com validade (a assinatura é conferida no controller).
 Route::get('/email/confirmar/{id}/{hash}',[RegisterController::class,'verify'])->middleware('throttle:6,1')->name('verification.verify');
+// Termos de Uso e Política de Privacidade (públicas, com ou sem login).
+Route::get('/termos',[LegalController::class,'termos'])->name('legal.termos');
+Route::get('/privacidade',[LegalController::class,'privacidade'])->name('legal.privacidade');
 // Endereço principal: painel para quem está logado, apresentação do produto para visitantes.
 Route::get('/',InicioController::class)->name('dashboard');
 Route::middleware('auth')->group(function(){

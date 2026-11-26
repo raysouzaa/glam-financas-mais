@@ -1,13 +1,14 @@
 import React from 'react';
-import {usePage} from '@inertiajs/react';
+import {Link, usePage} from '@inertiajs/react';
 import {Eye, EyeOff} from 'lucide-react';
 import Logo from './Logo';
+import {abrirPreferenciasCookies} from './AvisoCookies';
 
 /** Moldura das telas públicas (login e criar conta), com as mensagens de flash da sessão. */
 export default function AuthCard({subtitle, onSubmit, children}: {subtitle: string; onSubmit: (e: React.FormEvent) => void; children: React.ReactNode}) {
   const flash = ((usePage().props as any).flash || {}) as {success?: string; error?: string};
   return (
-    <div className="min-h-screen bg-gradient-to-br from-brand-900 via-brand-700 to-sky-500 flex justify-center items-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-brand-900 via-brand-700 to-sky-500 flex flex-col justify-center items-center gap-5 p-4">
       <form className="w-full max-w-md rounded-3xl bg-white p-8 sm:p-10 shadow-2xl" onSubmit={onSubmit} noValidate>
         <h1 className="mb-1"><Logo className="h-11 w-auto max-w-full"/></h1>
         <p className="text-slate-500 mt-2 mb-6">{subtitle}</p>
@@ -15,6 +16,11 @@ export default function AuthCard({subtitle, onSubmit, children}: {subtitle: stri
         {flash.error && <div role="alert" className="bg-rose-50 text-rose-800 border border-rose-200 p-3 rounded-xl mb-5 text-sm">{flash.error}</div>}
         {children}
       </form>
+      <nav className="flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm text-white/80" aria-label="Documentos">
+        <Link href="/termos" className="hover:text-white">Termos de Uso</Link>
+        <Link href="/privacidade" className="hover:text-white">Privacidade</Link>
+        <button type="button" onClick={abrirPreferenciasCookies} className="hover:text-white">Preferências de cookies</button>
+      </nav>
     </div>
   );
 }

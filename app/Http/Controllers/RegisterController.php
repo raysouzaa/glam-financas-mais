@@ -41,7 +41,10 @@ class RegisterController
             'password' => ['required', 'string', 'max:255', 'confirmed', function (string $attr, mixed $value, \Closure $fail) {
                 if ($erros = RegraSenha::erros((string) $value)) $fail(RegraSenha::mensagem($erros));
             }],
+            // Aceite dos Termos de Uso e da Política de Privacidade (LGPD); a versão aceita fica gravada na conta.
+            'aceite_termos' => 'accepted',
         ], [
+            'aceite_termos.accepted' => 'Para criar a conta, leia e aceite os Termos de Uso e a Política de Privacidade.',
             'name.required' => 'Informe seu nome completo.',
             'name.min' => 'Informe seu nome completo.',
             'name.max' => 'O nome pode ter no máximo 255 caracteres.',
@@ -62,9 +65,12 @@ class RegisterController
         }
 
         $user = DB::transaction(function () use ($data) {
-            $user = User::create(['name' => trim($data['name']), 'email' => $data['email'], 'cpf' => $data['cpf'], 'password' => $data['password']]);
+            $user = User::create([
+                'name' => trim($data['name']), 'email' => $data['email'], 'cpf' => $data['cpf'], 'password' => $data['password'],
+                'terms_accepted_at' => now(), 'terms_version' => config('legal.versao'),
+            ]);
             CategoriasPadrao::criarPara((int) $user->id);
-            Audit::write('register', 'users', (string) $user->id, null, ['name' => $user->name, 'email' => $user->email, 'cpf' => Cpf::mascarar($user->cpf)]);
+            Audit::write('register', 'users', (string) $user->id, null, ['name' => $user->name, 'email' => $user->email, 'cpf' => Cpf::mascarar($user->cpf), 'termos' => config('legal.versao')]);
 
             return $user;
         });

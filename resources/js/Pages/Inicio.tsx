@@ -4,6 +4,7 @@ import {
   CalendarRange, CheckCircle2, ChevronDown, CreditCard, HeartHandshake, Lock, PieChart, ReceiptText, Smartphone, Users,
 } from 'lucide-react';
 import Logo from '../Components/Logo';
+import {abrirPreferenciasCookies} from '../Components/AvisoCookies';
 
 /**
  * Página de apresentação (/ para visitantes). Quem está logado vai direto para o painel.
@@ -332,6 +333,11 @@ export default function Inicio() {
       <footer className="px-5 py-10 sm:px-8">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 text-sm text-slate-500 sm:flex-row">
           <Logo className="h-7 w-auto"/>
+          <nav className="flex flex-wrap justify-center gap-x-5 gap-y-1" aria-label="Documentos">
+            <Link href="/termos" className="hover:text-brand-700">Termos de Uso</Link>
+            <Link href="/privacidade" className="hover:text-brand-700">Privacidade e LGPD</Link>
+            <button type="button" onClick={abrirPreferenciasCookies} className="hover:text-brand-700">Preferências de cookies</button>
+          </nav>
           <p>
             Desenvolvido por{' '}
             <a href="https://meu-portfolio.vyrasolutions.com.br" target="_blank" rel="noopener" className="font-semibold text-brand-700 hover:text-brand-900">Raiany Souza</a>

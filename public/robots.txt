@@ -1,4 +1,4 @@
-# Só as páginas públicas (apresentação, entrar e criar conta) entram na busca.
+# Só as páginas públicas (apresentação, entrar, criar conta, termos e privacidade) entram na busca.
 User-agent: *
 Disallow: /cadastros
 Disallow: /lancamentos

@@ -11,4 +11,7 @@ import ForgotPassword from './Pages/ForgotPassword';
 import ResetPassword from './Pages/ResetPassword';
 import Profile from './Pages/Profile';
 import Inicio from './Pages/Inicio';
-createInertiaApp({resolve:(name)=>({Dashboard,Login,Manage,Audit,Register,CardDebts,ForgotPassword,ResetPassword,Profile,Inicio} as Record<string,any>)[name],setup({el,App,props}){createRoot(el).render(<App {...props}/>);},progress:{color:'#1e4fd8'}});
+import Termos from './Pages/Termos';
+import Privacidade from './Pages/Privacidade';
+import AvisoCookies from './Components/AvisoCookies';
+createInertiaApp({resolve:(name)=>({Dashboard,Login,Manage,Audit,Register,CardDebts,ForgotPassword,ResetPassword,Profile,Inicio,Termos,Privacidade} as Record<string,any>)[name],setup({el,App,props}){createRoot(el).render(<><App {...props}/><AvisoCookies/></>);},progress:{color:'#1e4fd8'}});

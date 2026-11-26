@@ -17,7 +17,7 @@ const cpfValido = (v: string) => {
 };
 
 export default function Register() {
-  const f = useForm({name: '', email: '', cpf: '', password: '', password_confirmation: ''});
+  const f = useForm({name: '', email: '', cpf: '', password: '', password_confirmation: '', aceite_termos: false});
   const [local, setLocal] = React.useState<Record<string, string>>({});
   const errors = {...f.errors, ...local} as Record<string, string | undefined>;
 
@@ -29,6 +29,7 @@ export default function Register() {
     if (!cpfValido(f.data.cpf)) v.cpf = 'Informe um CPF válido.';
     if (REQUISITOS_SENHA.some(r => !r.ok(f.data.password))) v.password = 'A senha ainda não cumpre todos os requisitos acima.';
     else if (f.data.password !== f.data.password_confirmation) v.password_confirmation = 'As senhas não conferem.';
+    if (!f.data.aceite_termos) v.aceite_termos = 'Para criar a conta, leia e aceite os Termos de Uso e a Política de Privacidade.';
     setLocal(v);
     if (Object.keys(v).length) return;
     f.post('/criar-conta', {onError: () => f.reset('password', 'password_confirmation')});
@@ -62,6 +63,17 @@ export default function Register() {
       <label htmlFor="password_confirmation" className="block text-sm font-semibold mb-2">Confirme a senha</label>
       <PasswordInput id="password_confirmation" autoComplete="new-password" value={f.data.password_confirmation} onChange={set('password_confirmation')}/>
       <FieldError message={errors.password_confirmation}/>
+
+      <label className="mt-2 mb-4 flex items-start gap-3 text-sm text-slate-600">
+        <input type="checkbox" className="mt-0.5 h-4 w-4 shrink-0 accent-brand-700" checked={f.data.aceite_termos}
+          onChange={e => { f.setData('aceite_termos', e.target.checked); if (local.aceite_termos) setLocal(({aceite_termos: _, ...rest}) => rest); }}/>
+        <span>
+          Li e aceito os <a href="/termos" target="_blank" rel="noopener" className="font-semibold text-brand-700 underline">Termos de Uso</a> e
+          a <a href="/privacidade" target="_blank" rel="noopener" className="font-semibold text-brand-700 underline">Política de Privacidade</a>,
+          inclusive sobre o uso dos meus dados conforme a LGPD.
+        </span>
+      </label>
+      <FieldError message={errors.aceite_termos}/>
 
       <button className="btn-primary w-full mt-2" disabled={f.processing}>{f.processing ? 'Criando conta…' : 'Criar conta'}</button>
       <Link href="/login" className="mt-5 flex items-center justify-center gap-2 text-sm font-semibold text-brand-700 hover:text-brand-900"><ArrowLeft size={16}/>Já tenho conta, quero entrar</Link>

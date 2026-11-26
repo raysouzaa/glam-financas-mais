@@ -1,12 +1,14 @@
 @php
-    // SEO: só as páginas públicas (apresentação, entrar e criar conta) entram no Google;
+    // SEO: só as páginas públicas (apresentação, entrar, criar conta, termos e privacidade) entram no Google;
     // o resto do app fica fora da busca.
     $site = rtrim(config('app.url'), '/');
     $paginaInicial = request()->routeIs('dashboard') && auth()->guest();
-    $indexavel = $paginaInicial || request()->routeIs('login', 'register');
+    $indexavel = $paginaInicial || request()->routeIs('login', 'register', 'legal.termos', 'legal.privacidade');
     $titulo = match (true) {
         request()->routeIs('register') => 'Criar conta grátis | GlamFinanças',
         request()->routeIs('login') => 'Entrar | GlamFinanças',
+        request()->routeIs('legal.termos') => 'Termos de Uso | GlamFinanças',
+        request()->routeIs('legal.privacidade') => 'Política de Privacidade e LGPD | GlamFinanças',
         default => 'GlamFinanças | Controle financeiro pessoal e familiar grátis',
     };
     $descricao = 'Organize receitas, despesas, cartões de crédito e parcelamentos em um só lugar. '
@@ -73,6 +75,9 @@
     <link rel="icon" type="image/png" sizes="192x192" href="/brand/favicon-192.png">
     <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
     <meta name="theme-color" content="#0B1F3A">
+    @if (config('services.google_analytics.id'))
+        <meta name="ga-id" content="{{ config('services.google_analytics.id') }}">
+    @endif
 
     @if ($indexavel)
         <script type="application/ld+json">{!! json_encode($dadosEstruturados, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
