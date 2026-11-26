@@ -31,8 +31,12 @@ export function abrirPreferenciasCookies() {
 
 declare global { interface Window { dataLayer: unknown[]; gtag?: (...args: unknown[]) => void } }
 
+// Páginas com código secreto no endereço (redefinir senha, confirmar e-mail): o Analytics
+// nunca carrega nelas, para o token não ir para o Google junto com a URL.
+const PAGINA_SENSIVEL = /^\/(redefinir-senha|email)\//;
+
 function carregarAnalytics(id: string) {
-  if (!id || window.gtag) return;
+  if (!id || window.gtag || PAGINA_SENSIVEL.test(location.pathname)) return;
   window.dataLayer = window.dataLayer || [];
   window.gtag = function gtag() { window.dataLayer.push(arguments); };
   window.gtag('consent', 'default', {analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied'});
