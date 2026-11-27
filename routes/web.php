@@ -1,5 +1,5 @@
 <?php
-use App\Http\Controllers\{AuthController,FinanceController,RegisterController,CardDebtImportController,PasswordResetController,ProfileController,InicioController,LegalController};
+use App\Http\Controllers\{AuthController,FinanceController,RegisterController,CardDebtImportController,PasswordResetController,ProfileController,InicioController,LegalController,LancamentoRapidoController};
 use Illuminate\Support\Facades\Route;
 Route::middleware('guest')->group(function(){
  Route::get('/login',[AuthController::class,'loginPage'])->name('login');Route::post('/login',[AuthController::class,'login'])->middleware('throttle:5,1');
@@ -23,6 +23,9 @@ Route::get('/',InicioController::class)->name('dashboard');
 Route::middleware('auth')->group(function(){
  Route::post('/logout',[AuthController::class,'logout'])->name('logout');
  Route::get('/cadastros',[FinanceController::class,'manage'])->name('manage');
+ // Lançamento rápido: escreve "mercado 45,90", confere e lança (base da integração com o WhatsApp).
+ Route::get('/rapido',[LancamentoRapidoController::class,'page'])->name('rapido');
+ Route::post('/rapido/interpretar',[LancamentoRapidoController::class,'interpretar'])->middleware('throttle:60,1')->name('rapido.interpretar');
  // Cada conta gerencia o próprio financeiro; os controllers conferem o dono (user_id) em toda leitura e escrita.
  Route::post('/lancamentos',[FinanceController::class,'storeTransaction'])->name('transactions.store');
  Route::put('/lancamentos/{transaction}',[FinanceController::class,'updateTransaction'])->name('transactions.update');
