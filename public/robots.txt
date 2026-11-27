@@ -11,4 +11,4 @@ Disallow: /redefinir-senha
 Disallow: /email
 Allow: /
 
-Sitemap: https://glamfinancasmais.vyrasolutions.com.br/sitemap.xml
+Sitemap: https://glamfinancas.com.br/sitemap.xml

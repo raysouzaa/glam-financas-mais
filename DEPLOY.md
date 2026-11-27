@@ -2,7 +2,7 @@
 
 O servidor roda os mesmos contêineres do desenvolvimento, com os ajustes de [compose.prod.yaml](compose.prod.yaml): a aplicação escuta só em `127.0.0.1:8088`, e um proxy reverso no próprio servidor (Caddy) cuida do domínio e do HTTPS. O banco de produção começa a partir de um dump do banco local.
 
-Nos comandos abaixo, troque `usuario@servidor` pelo acesso SSH e `<seu-dominio>` pelo domínio. A produção atual fica em `/var/www/html/financas-plus`, no domínio `glamfinancasmais.vyrasolutions.com.br`.
+Nos comandos abaixo, troque `usuario@servidor` pelo acesso SSH e `<seu-dominio>` pelo domínio. A produção atual fica em `/var/www/html/financas-plus`, no domínio `glamfinancas.com.br` (o antigo `glamfinancasmais.vyrasolutions.com.br` redireciona para ele no Caddy).
 
 O nome da pasta define o nome do projeto no Compose e, com ele, o do volume do banco (`financas-plus_pgdata`). Renomear a pasta faz o Compose criar um banco vazio.
 
@@ -85,6 +85,19 @@ Se o servidor ainda não tem o Caddy: `sudo apt install caddy`. Acrescente ao `/
 <seu-dominio> {
     encode gzip
     reverse_proxy 127.0.0.1:8088
+}
+```
+
+Na produção atual o bloco é assim, com o `www` e o endereço antigo redirecionando para o domínio principal:
+
+```
+glamfinancas.com.br {
+    encode gzip
+    reverse_proxy 127.0.0.1:8088
+}
+
+www.glamfinancas.com.br, glamfinancasmais.vyrasolutions.com.br {
+    redir https://glamfinancas.com.br{uri} permanent
 }
 ```
 
