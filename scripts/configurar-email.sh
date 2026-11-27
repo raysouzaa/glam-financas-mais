@@ -2,7 +2,7 @@
 # Configura o envio de e-mails (SMTP) no .env e manda um e-mail de teste.
 # A senha/chave é digitada aqui e vai direto para o .env (que não vai para o git).
 #
-#   resend -> domínio próprio (ex.: nao-responda@vyrasolutions.com.br) verificado no Resend.
+#   resend -> domínio próprio (ex.: nao-responda@glamfinancas.com.br) verificado no Resend.
 #             SMTP smtp.resend.com:587, usuário "resend", senha = API key (começa com re_)
 #   gmail  -> conta do Gmail com "senha de app" (https://myaccount.google.com/apppasswords)
 #   outro  -> qualquer servidor SMTP (pergunta host, usuário e senha)
@@ -21,7 +21,7 @@ fi
 case "$PROVEDOR" in
   resend)
     HOST=smtp.resend.com; PORTA=587; USUARIO=resend
-    read -r -p "Remetente (ex.: nao-responda@vyrasolutions.com.br): " REMETENTE
+    read -r -p "Remetente (ex.: nao-responda@glamfinancas.com.br): " REMETENTE
     read -r -s -p "API key do Resend (começa com re_): " SENHA; echo
     [[ "$SENHA" == re_* ]] || { echo "A API key do Resend começa com re_. Confira e rode de novo." >&2; exit 1; }
     ;;

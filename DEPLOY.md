@@ -113,6 +113,13 @@ O Caddy emite e renova o certificado sozinho. Abra `https://<seu-dominio>` e ent
 docker compose exec app php artisan finance:testar-email voce@exemplo.com
 ```
 
+Na produção o remetente é `nao-responda@glamfinancas.com.br`, com o domínio verificado no Resend (registros DKIM, MX e SPF do subdomínio `send` no Cloudflare, nuvem cinza). Para trocar o remetente, depois que o domínio novo estiver *Verified* no Resend:
+
+```bash
+sed -i 's#^MAIL_FROM_ADDRESS=.*#MAIL_FROM_ADDRESS=nao-responda@glamfinancas.com.br#' .env
+docker compose up -d --force-recreate app worker scheduler
+```
+
 ## 9. Backup diário
 
 `crontab -e` no servidor:

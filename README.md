@@ -53,7 +53,7 @@ Cada conta tem o próprio financeiro (lançamentos, pessoas, categorias, contas 
 
 **E-mail em desenvolvimento:** o serviço `mailpit` captura todos os e-mails enviados (nada chega a caixas reais). Veja-os em **http://localhost:8025**. Para entregar de verdade, rode `scripts/configurar-email.sh`: ele pede o provedor, o remetente e a senha/chave, grava no `.env`, reinicia `app` e `worker` e manda um e-mail de teste.
 
-- **Resend (grátis até ~3.000 e-mails/mês, com domínio próprio, ex.: `nao-responda@vyrasolutions.com.br`):** crie a conta em resend.com, adicione o domínio em *Domains* e copie os registros DNS que ele mostrar para o Cloudflare (DNS → Records, com a nuvem cinza, "DNS only"). Quando o domínio aparecer como *Verified*, crie uma API key (*API Keys*, permissão "Sending access") e rode `scripts/configurar-email.sh resend`.
+- **Resend (grátis até ~3.000 e-mails/mês, com domínio próprio, ex.: `nao-responda@glamfinancas.com.br`):** crie a conta em resend.com, adicione o domínio em *Domains* e copie os registros DNS que ele mostrar para o Cloudflare (DNS → Records, com a nuvem cinza, "DNS only"). Quando o domínio aparecer como *Verified*, crie uma API key (*API Keys*, permissão "Sending access") e rode `scripts/configurar-email.sh resend`.
 - **Gmail:** ligue a verificação em 2 etapas e crie uma senha de app em https://myaccount.google.com/apppasswords.
 
 Para testar o envio a qualquer momento: `docker compose exec app php artisan finance:testar-email voce@exemplo.com`.
