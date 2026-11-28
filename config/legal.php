@@ -6,8 +6,8 @@
  * a versão aceita por cada conta fica gravada em users.terms_version.
  */
 return [
-    'versao' => '2026-11-26',
-    'atualizado_em' => '26 de novembro de 2026',
+    'versao' => '2026-11-28',
+    'atualizado_em' => '28 de novembro de 2026',
     // Controladora dos dados (LGPD). Se abrir CNPJ, preencha 'documento'.
     'responsavel' => env('LEGAL_RESPONSAVEL', 'Raiany Souza (RS Solutions)'),
     'documento' => env('LEGAL_DOCUMENTO', ''),

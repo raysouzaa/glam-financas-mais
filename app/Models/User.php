@@ -15,11 +15,11 @@ class User extends Authenticatable implements MustVerifyEmail
     use Notifiable;
 
     protected $fillable = ['name', 'email', 'cpf', 'password', 'terms_accepted_at', 'terms_version'];
-    protected $hidden = ['password', 'remember_token'];
+    protected $hidden = ['password', 'remember_token', 'whatsapp_codigo'];
 
     protected function casts(): array
     {
-        return ['password' => 'hashed', 'email_verified_at' => 'datetime', 'terms_accepted_at' => 'datetime', 'is_admin' => 'boolean'];
+        return ['password' => 'hashed', 'email_verified_at' => 'datetime', 'terms_accepted_at' => 'datetime', 'is_admin' => 'boolean', 'whatsapp_vinculado_em' => 'datetime', 'whatsapp_codigo_expira_em' => 'datetime'];
     }
 
     private ?Collection $vinculosCache = null;

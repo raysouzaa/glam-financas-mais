@@ -25,6 +25,7 @@ export default function Privacidade({legal, analytics}: {legal: Legal; analytics
           <><b>Dados de cadastro:</b> nome, e-mail, CPF e senha. A senha nunca fica guardada como você digitou: armazenamos apenas um código irreversível (hash) gerado a partir dela.</>,
           <><b>Dados que você lança:</b> receitas, despesas, parcelas, categorias, contas, cartões (nome e, se você quiser, os quatro últimos dígitos, nunca o número completo) e pessoas que você cadastra, com o CPF delas quando informado.</>,
           <><b>Dados de uso e segurança:</b> data e hora de entrada e saída, alterações feitas na conta e o histórico dessas alterações, para segurança e auditoria.</>,
+          <><b>WhatsApp (se você conectar):</b> o número do seu WhatsApp e as mensagens que você manda para o GlamFinanças, para transformar cada uma em lançamento e responder. Guardamos o texto da resposta e o registro de cada mensagem, para não lançar a mesma mensagem duas vezes.</>,
           <><b>Cookies:</b> os essenciais para o login funcionar e, só com a sua permissão, cookies de análise (veja a seção 8).</>,
         ]}/>
         <p>Não coletamos dados bancários, senhas de banco, número completo de cartão nem dados sensíveis como saúde, religião ou biometria.</p>
@@ -38,6 +39,7 @@ export default function Privacidade({legal, analytics}: {legal: Legal; analytics
               <tr><td className={celula}>Criar e manter sua conta, guardar seus lançamentos e mostrar os painéis</td><td className={celula}>Execução de contrato (inciso V)</td></tr>
               <tr><td className={celula}>Usar o CPF para identificar a conta, evitar contas duplicadas e permitir o compartilhamento com quem cadastrou você</td><td className={celula}>Execução de contrato (inciso V)</td></tr>
               <tr><td className={celula}>Enviar e-mails de confirmação de conta e de troca de senha</td><td className={celula}>Execução de contrato (inciso V)</td></tr>
+              <tr><td className={celula}>Receber suas mensagens no WhatsApp, lançar o que você mandou e responder</td><td className={celula}>Execução de contrato (inciso V), a partir do momento em que você conecta o número</td></tr>
               <tr><td className={celula}>Registrar acessos e alterações para segurança, prevenção de fraude e auditoria</td><td className={celula}>Legítimo interesse (inciso IX) e cumprimento de obrigação legal (inciso II)</td></tr>
               <tr><td className={celula}>Medir visitas e de onde vêm os acessos para melhorar o produto</td><td className={celula}>Consentimento (inciso I), que você pode retirar a qualquer momento</td></tr>
             </tbody>
@@ -49,10 +51,10 @@ export default function Privacidade({legal, analytics}: {legal: Legal; analytics
         <p>Não vendemos nem alugamos dados pessoais. Eles só saem do GlamFinanças nos casos abaixo:</p>
         <Lista itens={[
           <><b>Pessoas que você autoriza:</b> se alguém cadastra você pelo CPF e você aceita o compartilhamento, essa pessoa e você veem, só para leitura, os lançamentos feitos para você. Seus outros dados continuam privados. Você pode desfazer o vínculo em Meu perfil.</>,
-          <><b>Prestadores de serviço:</b> a infraestrutura de servidores onde o sistema roda, o serviço que envia os e-mails da conta e, se você aceitar os cookies de análise, o Google Analytics. Eles só tratam os dados necessários para prestar o serviço.</>,
+          <><b>Prestadores de serviço:</b> a infraestrutura de servidores onde o sistema roda, o serviço que envia os e-mails da conta, a Meta (dona do WhatsApp), se você conectar o seu número, e, se você aceitar os cookies de análise, o Google Analytics. Eles só tratam os dados necessários para prestar o serviço.</>,
           <><b>Autoridades:</b> quando houver obrigação legal ou ordem judicial.</>,
         ]}/>
-        <p>Alguns desses prestadores, como o Google, podem guardar dados em servidores fora do Brasil, com as garantias previstas na LGPD.</p>
+        <p>Alguns desses prestadores, como o Google e a Meta, podem guardar dados em servidores fora do Brasil, com as garantias previstas na LGPD.</p>
       </Secao>
 
       <Secao n={5} titulo="Como protegemos os dados">
@@ -73,6 +75,7 @@ export default function Privacidade({legal, analytics}: {legal: Legal; analytics
           precisarmos manter para cumprir obrigações legais ou exercer direitos em processos. As cópias de segurança antigas são substituídas
           automaticamente no ciclo normal de rotação.
         </p>
+        <p>O registro das mensagens recebidas pelo WhatsApp é apagado automaticamente depois de 90 dias. Os lançamentos criados por elas continuam na sua conta.</p>
       </Secao>
 
       <Secao n={7} titulo="Seus direitos">

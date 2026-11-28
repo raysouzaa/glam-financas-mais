@@ -10,3 +10,4 @@
 /.env.bak-*
 *:Zone.Identifier
 /storage/app/private/
+.env.testing

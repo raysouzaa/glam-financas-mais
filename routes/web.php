@@ -38,6 +38,9 @@ Route::middleware('auth')->group(function(){
  Route::get('/perfil',[ProfileController::class,'page'])->name('profile');
  Route::post('/perfil/vinculos/{dono}',[ProfileController::class,'aceitar'])->whereNumber('dono')->name('profile.links.accept');
  Route::delete('/perfil/vinculos/{dono}',[ProfileController::class,'remover'])->whereNumber('dono')->name('profile.links.remove');
+ // WhatsApp: gera o código que a pessoa manda para o bot para conectar o número, ou desconecta.
+ Route::post('/perfil/whatsapp/codigo',[ProfileController::class,'whatsappCodigo'])->middleware('throttle:10,1')->name('profile.whatsapp.code');
+ Route::delete('/perfil/whatsapp',[ProfileController::class,'whatsappDesconectar'])->name('profile.whatsapp.disconnect');
  // Funções de sistema, só para admin: auditoria e importação da planilha de dívidas (sempre nos dados do próprio admin).
  Route::get('/auditoria',[FinanceController::class,'audit'])->middleware(\App\Http\Middleware\EnsureAdmin::class)->name('audit');
  Route::middleware(\App\Http\Middleware\EnsureAdmin::class)->prefix('/admin/importar-dividas')->name('card-debts.')->group(function(){
