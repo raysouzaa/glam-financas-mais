@@ -338,10 +338,7 @@ export default function Inicio() {
             <Link href="/privacidade" className="hover:text-brand-700">Privacidade e LGPD</Link>
             <button type="button" onClick={abrirPreferenciasCookies} className="hover:text-brand-700">Preferências de cookies</button>
           </nav>
-          <p>
-            Desenvolvido por{' '}
-            <a href="https://meu-portfolio.vyrasolutions.com.br" target="_blank" rel="noopener" className="font-semibold text-brand-700 hover:text-brand-900">Raiany Souza</a>
-          </p>
+          <p>© {new Date().getFullYear()} GlamFinanças. Todos os direitos reservados.</p>
         </div>
       </footer>
     </div>

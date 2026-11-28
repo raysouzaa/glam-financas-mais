@@ -27,7 +27,7 @@ export default function Documento({titulo, resumo, legal, children}: {titulo: st
       </main>
       <footer className="border-t border-slate-200 bg-white">
         <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-5 py-6 text-sm text-slate-500">
-          <p>{legal.responsavel}{legal.documento ? `, ${legal.documento}` : ''}, {legal.cidade}</p>
+          <p>© {new Date().getFullYear()} GlamFinanças. Todos os direitos reservados.</p>
           <nav className="flex flex-wrap gap-4" aria-label="Documentos">
             <Link href="/termos" className="hover:text-brand-700">Termos de Uso</Link>
             <Link href="/privacidade" className="hover:text-brand-700">Privacidade</Link>
