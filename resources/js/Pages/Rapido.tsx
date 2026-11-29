@@ -4,6 +4,7 @@ import {Link, router} from '@inertiajs/react';
 import {CheckCircle2, Loader2, Send, Sparkles, Smartphone} from 'lucide-react';
 import {Shell, money} from '../Components/Shell';
 import {mesDaCompra, nomeMes} from '../Components/fatura';
+import {CampoDinheiro} from '../Components/CampoDinheiro';
 
 /**
  * Lançamento rápido: a pessoa escreve do jeito dela ("mercado 45,90 no débito"),
@@ -134,9 +135,8 @@ export default function Rapido({categories, people, cards}: {categories: Item[];
                   <input className="field" value={s.descricao} onChange={e => set('descricao', e.target.value)}/>
                 </label>
                 <label className="block">
-                  <span className={rotulo}>{s.recorrente ? 'Valor por mês (R$)' : 'Valor (R$)'}</span>
-                  <input className={`field font-semibold ${Number(s.valor) > 0 ? '' : pendente}`} type="number" inputMode="decimal" min="0.01" step="0.01"
-                    value={s.valor} onChange={e => set('valor', e.target.value)}/>
+                  <span className={rotulo}>{s.recorrente ? 'Valor por mês' : 'Valor'}</span>
+                  <CampoDinheiro className={`font-semibold ${Number(s.valor) > 0 ? '' : pendente}`} value={s.valor} onChange={v => set('valor', v)}/>
                 </label>
                 {!receita && !s.recorrente ? (
                   <label className="block">
