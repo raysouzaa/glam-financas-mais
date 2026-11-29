@@ -186,7 +186,8 @@ class WhatsappBot
             ."• *mercado 45,90*\n"
             ."• *uber 23 no débito*\n"
             ."• *notebook 3.899 em 10x nubank*\n"
-            ."• *recebi salário 3500*\n\n"
+            ."• *recebi salário 3500*\n"
+            ."• *netflix 55,90 todo mês*\n\n"
             .'Lançou errado? Mande *desfazer*.';
     }
 
@@ -218,7 +219,7 @@ class WhatsappBot
     {
         $uid = $user->id;
         $categorias = Category::where('user_id', $uid)->orderBy('name')->get(['id', 'name', 'type'])->toArray();
-        $cartoes = CreditCard::where('user_id', $uid)->orderBy('name')->get(['id', 'name'])->toArray();
+        $cartoes = CreditCard::where('user_id', $uid)->orderBy('name')->get(['id', 'name', 'closing_day', 'due_day'])->toArray();
         $pessoas = Person::where('user_id', $uid)->where('active', true)->orderBy('name')->get(['id', 'name'])->toArray();
 
         $s = $this->interpretador->interpretar(Str::limit($texto, 300, ''), $categorias, $pessoas, $cartoes);
@@ -255,7 +256,10 @@ class WhatsappBot
             'description' => Str::limit(trim($s['descricao']) ?: 'Lançamento', 255, ''),
             'amount_cents' => (int) $s['valor_centavos'],
             'installments_count' => $parcelas,
-            'start_month' => now()->startOfMonth()->format('Y-m-d'),
+            'start_month' => $s['mes'],
+            'purchase_date' => $s['data_compra'],
+            'recurring' => (bool) $s['recorrente'],
+            'recurring_until' => null,
             'notes' => null,
             'origin' => 'whatsapp',
         ];
@@ -276,9 +280,11 @@ class WhatsappBot
         $categoria = collect($categorias)->firstWhere('id', $t->category_id)['name'] ?? 'Sem categoria';
         $receita = $t->type === 'income';
 
-        $valor = $t->installments_count > 1
+        $valor = $t->recurring
+            ? $this->dinheiro($t->amount_cents).' por mês'
+            : ($t->installments_count > 1
             ? $this->dinheiro($t->amount_cents).' em '.$t->installments_count.'x de '.$this->dinheiro(intdiv($t->amount_cents, $t->installments_count))
-            : $this->dinheiro($t->amount_cents);
+            : $this->dinheiro($t->amount_cents));
 
         $forma = self::FORMAS[$t->payment_method] ?? $t->payment_method;
         if ($t->payment_method === 'credit_card' && $t->credit_card_id) {
@@ -286,9 +292,13 @@ class WhatsappBot
         }
         $pessoa = $t->person_id ? collect($pessoas)->firstWhere('id', $t->person_id)['name'] ?? null : null;
 
-        return ($receita ? '💰 Receita lançada: ' : '✅ Despesa lançada: ')."*{$valor}*\n"
+        $titulo = $t->recurring
+            ? ($receita ? '🔁 Receita fixa lançada: ' : '🔁 Gasto fixo lançado: ')
+            : ($receita ? '💰 Receita lançada: ' : '✅ Despesa lançada: ');
+
+        return $titulo."*{$valor}*\n"
             .(Str::lower($t->description) === Str::lower($categoria) ? $categoria : $t->description.' · '.$categoria)."\n"
-            .$forma.' · '.$t->start_month->format('m/Y').($pessoa ? ' · '.$pessoa : '')."\n\n"
+            .$forma.' · '.($t->recurring ? 'a partir de ' : '').$t->start_month->format('m/Y').($pessoa ? ' · '.$pessoa : '')."\n\n"
             .'Errou? Mande *desfazer*.';
     }
 

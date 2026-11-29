@@ -1,5 +1,5 @@
 <?php
-use App\Http\Controllers\{AuthController,FinanceController,RegisterController,CardDebtImportController,PasswordResetController,ProfileController,InicioController,LegalController,LancamentoRapidoController};
+use App\Http\Controllers\{AuthController,FinanceController,RegisterController,CardDebtImportController,PasswordResetController,ProfileController,InicioController,LegalController,LancamentoRapidoController,AssinaturasController};
 use Illuminate\Support\Facades\Route;
 Route::middleware('guest')->group(function(){
  Route::get('/login',[AuthController::class,'loginPage'])->name('login');Route::post('/login',[AuthController::class,'login'])->middleware('throttle:5,1');
@@ -23,6 +23,13 @@ Route::get('/',InicioController::class)->name('dashboard');
 Route::middleware('auth')->group(function(){
  Route::post('/logout',[AuthController::class,'logout'])->name('logout');
  Route::get('/cadastros',[FinanceController::class,'manage'])->name('manage');
+ // Resumo de um mês (modal do painel ao clicar na barra da projeção).
+ // Assinaturas e gastos fixos (lançamentos "Todo mês").
+ Route::get('/assinaturas',[AssinaturasController::class,'page'])->name('subscriptions');
+ Route::post('/assinaturas/{transaction}/encerrar',[AssinaturasController::class,'encerrar'])->name('subscriptions.end');
+ Route::post('/assinaturas/{transaction}/reativar',[AssinaturasController::class,'reativar'])->name('subscriptions.restart');
+ Route::post('/assinaturas/{transaction}/tornar-recorrente',[AssinaturasController::class,'tornarRecorrente'])->name('subscriptions.make');
+ Route::get('/painel/mes',[FinanceController::class,'resumoMes'])->middleware('throttle:60,1')->name('dashboard.month');
  // Lançamento rápido: escreve "mercado 45,90", confere e lança (base da integração com o WhatsApp).
  Route::get('/rapido',[LancamentoRapidoController::class,'page'])->name('rapido');
  Route::post('/rapido/interpretar',[LancamentoRapidoController::class,'interpretar'])->middleware('throttle:60,1')->name('rapido.interpretar');

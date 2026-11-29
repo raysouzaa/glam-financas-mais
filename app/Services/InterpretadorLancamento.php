@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\Fatura;
 use Illuminate\Support\Str;
 
 /**
@@ -56,7 +57,7 @@ class InterpretadorLancamento
     /**
      * @param  array<int, array{id:mixed,name:string,type:string}>  $categorias
      * @param  array<int, array{id:mixed,name:string}>  $pessoas
-     * @param  array<int, array{id:mixed,name:string}>  $cartoes
+     * @param  array<int, array{id:mixed,name:string,closing_day?:?int,due_day?:?int}>  $cartoes
      */
     public function interpretar(string $texto, array $categorias = [], array $pessoas = [], array $cartoes = []): array
     {
@@ -71,9 +72,20 @@ class InterpretadorLancamento
             $norm = $this->tirar($norm, $m[0]);
         }
 
+        // Recorrente: "netflix 55,90 todo mês", "academia 99 mensal"
+        $recorrente = false;
+        if (preg_match('/\b(?:todo\s+mes|todos\s+os\s+meses|mensalmente|mensal|por\s+mes|ao\s+mes|recorrente)\b/u', $norm, $m)) {
+            $recorrente = true;
+            $parcelas = 1;
+            array_push($usadas, ...explode(' ', $m[0]));
+            $norm = $this->tirar($norm, $m[0]);
+        }
+
         // Valor: "R$ 1.234,56", "45,90", "45.90", "3500", "2 mil"
         [$centavos, $trechoValor] = $this->valor($norm);
-        if ($trechoValor !== null) $norm = $this->tirar($norm, $trechoValor);
+        if ($trechoValor !== null) {
+            $norm = $this->tirar($norm, $trechoValor);
+        }
 
         // Tipo
         $receita = str_starts_with(trim($original), '+') || $this->contem($norm, self::RECEITA);
@@ -102,14 +114,22 @@ class InterpretadorLancamento
                 }
             }
         }
-        if ($cartaoId !== null) $forma = 'credit_card';
-        if ($forma === null) $forma = $parcelas > 1 ? 'credit_card' : 'pix';
+        if ($cartaoId !== null) {
+            $forma = 'credit_card';
+        }
+        if ($forma === null) {
+            $forma = $parcelas > 1 ? 'credit_card' : 'pix';
+        }
         if ($tipo === 'income') {
             $parcelas = 1;
             $cartaoId = null;
-            if (in_array($forma, ['credit_card', 'debit_card'], true)) $forma = 'pix';
+            if (in_array($forma, ['credit_card', 'debit_card'], true)) {
+                $forma = 'pix';
+            }
         }
-        if ($forma === 'credit_card' && $cartaoId === null && count($cartoes) === 1) $cartaoId = $cartoes[0]['id'];
+        if ($forma === 'credit_card' && $cartaoId === null && count($cartoes) === 1) {
+            $cartaoId = $cartoes[0]['id'];
+        }
 
         // Pessoa pelo nome ("mercado 50 ana")
         $pessoaId = null;
@@ -137,10 +157,14 @@ class InterpretadorLancamento
         }
         if ($categoriaId === null) {
             $porNome = [];
-            foreach ($doTipo as $c) $porNome[$this->normalizar($c['name'])] = $c['id'];
+            foreach ($doTipo as $c) {
+                $porNome[$this->normalizar($c['name'])] = $c['id'];
+            }
             foreach (self::PALAVRAS[$tipo] as $nomeCategoria => $palavras) {
                 $id = $porNome[$this->normalizar($nomeCategoria)] ?? null;
-                if ($id === null) continue;
+                if ($id === null) {
+                    continue;
+                }
                 foreach ($palavras as $p) {
                     if ($this->temPalavra($norm, $p)) {
                         $categoriaId = $id;
@@ -153,9 +177,15 @@ class InterpretadorLancamento
         $descricao = $this->descricao($original, $usadas, $categoriaId, $doTipo);
 
         $pendencias = [];
-        if (! $centavos) $pendencias[] = 'valor';
-        if ($tipo === 'income' && ! $categoriaId) $pendencias[] = 'categoria';
-        if ($forma === 'credit_card' && ! $cartaoId) $pendencias[] = 'cartao';
+        if (! $centavos) {
+            $pendencias[] = 'valor';
+        }
+        if ($tipo === 'income' && ! $categoriaId) {
+            $pendencias[] = 'categoria';
+        }
+        if ($forma === 'credit_card' && ! $cartaoId) {
+            $pendencias[] = 'cartao';
+        }
 
         return [
             'tipo' => $tipo,
@@ -167,9 +197,21 @@ class InterpretadorLancamento
             'pessoa_id' => $pessoaId,
             'forma_pagamento' => $forma,
             'cartao_id' => $cartaoId,
-            'mes' => now()->startOfMonth()->format('Y-m-d'),
+            // No crédito, o mês é o da fatura em que a compra de hoje cai (fechamento e vencimento do cartão).
+            'mes' => $this->mes($forma, $cartaoId, $cartoes),
+            'data_compra' => now()->format('Y-m-d'),
+            'recorrente' => $recorrente,
             'pendencias' => $pendencias,
         ];
+    }
+
+    private function mes(string $forma, mixed $cartaoId, array $cartoes): string
+    {
+        $cartao = $forma === 'credit_card' && $cartaoId !== null
+            ? collect($cartoes)->firstWhere('id', $cartaoId)
+            : null;
+
+        return Fatura::mes(now(), $cartao['closing_day'] ?? null, $cartao['due_day'] ?? null);
     }
 
     /** Sem acento, minúsculo, sem pontuação solta (vírgula e ponto ficam por causa dos valores). */
@@ -188,7 +230,11 @@ class InterpretadorLancamento
 
     private function contem(string $texto, array $palavras): bool
     {
-        foreach ($palavras as $p) if ($this->temPalavra($texto, $p)) return true;
+        foreach ($palavras as $p) {
+            if ($this->temPalavra($texto, $p)) {
+                return true;
+            }
+        }
 
         return false;
     }
@@ -214,7 +260,9 @@ class InterpretadorLancamento
         }
         preg_match_all('/(?:r\$\s*)?\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|(?:r\$\s*)?\d+(?:[.,]\d{1,2})?/', $texto, $ms);
         $candidatos = $ms[0];
-        if (! $candidatos) return [0, null];
+        if (! $candidatos) {
+            return [0, null];
+        }
         // Prefere o que tem "R$" ou casas decimais; senão, o último número da frase.
         $escolhido = null;
         foreach ($candidatos as $c) {
@@ -248,12 +296,20 @@ class InterpretadorLancamento
         foreach (preg_split('/\s+/u', $original) as $w) {
             $n = $this->normalizar($w);
             $limpo = trim($n, ',.+$');
-            if ($limpo === '' || isset($ignorar[$limpo])) continue;
-            if (preg_match('/^(r\$)?[\d.,]+(x)?$/', $n)) continue;      // valores e "10x"
+            if ($limpo === '' || isset($ignorar[$limpo])) {
+                continue;
+            }
+            if (preg_match('/^(r\$)?[\d.,]+(x)?$/', $n)) {
+                continue;
+            }      // valores e "10x"
             $palavras[] = trim($w, ',.');
         }
-        while ($palavras && in_array($this->normalizar(end($palavras)), $ligacao, true)) array_pop($palavras);
-        while ($palavras && in_array($this->normalizar($palavras[0]), $ligacao, true)) array_shift($palavras);
+        while ($palavras && in_array($this->normalizar(end($palavras)), $ligacao, true)) {
+            array_pop($palavras);
+        }
+        while ($palavras && in_array($this->normalizar($palavras[0]), $ligacao, true)) {
+            array_shift($palavras);
+        }
         $d = trim(implode(' ', $palavras));
         if ($d === '') {
             $nome = collect($categorias)->firstWhere('id', $categoriaId)['name'] ?? null;

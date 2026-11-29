@@ -3,6 +3,7 @@ import axios from 'axios';
 import {Link, router} from '@inertiajs/react';
 import {CheckCircle2, Loader2, Send, Sparkles, Smartphone} from 'lucide-react';
 import {Shell, money} from '../Components/Shell';
+import {mesDaCompra, nomeMes} from '../Components/fatura';
 
 /**
  * Lançamento rápido: a pessoa escreve do jeito dela ("mercado 45,90 no débito"),
@@ -13,13 +14,13 @@ import {Shell, money} from '../Components/Shell';
 type Sugestao = {
   tipo: 'expense' | 'income'; valor: string; descricao: string; parcelas: number;
   categoria_id: string | null; pessoa_id: string | null; forma_pagamento: string; cartao_id: string | null;
-  mes: string; pendencias: string[];
+  mes: string; data_compra: string; recorrente: boolean; pendencias: string[];
 };
-type Item = {id: string; name: string; type?: string};
+type Item = {id: string; name: string; type?: string; closing_day?: number | null; due_day?: number | null};
 
 const FORMAS_DESPESA: Record<string, string> = {pix: 'Pix', credit_card: 'Crédito', debit_card: 'Débito', cash: 'Dinheiro', transfer: 'Transferência', boleto: 'Boleto', other: 'Outro'};
 const FORMAS_RECEITA: Record<string, string> = {pix: 'Pix', transfer: 'Transferência', cash: 'Dinheiro', boleto: 'Boleto', other: 'Outro'};
-const EXEMPLOS = ['mercado 45,90', 'uber 23 no débito', 'notebook 3.899 em 10x', 'recebi salário 3500'];
+const EXEMPLOS = ['mercado 45,90', 'uber 23 no débito', 'notebook 3.899 em 10x', 'netflix 55,90 todo mês', 'recebi salário 3500'];
 
 export default function Rapido({categories, people, cards}: {categories: Item[]; people: Item[]; cards: Item[]}) {
   const [texto, setTexto] = React.useState('');
@@ -50,7 +51,16 @@ export default function Rapido({categories, people, cards}: {categories: Item[];
     return () => clearTimeout(espera);
   }, [texto]);
 
-  const set = (campo: keyof Sugestao, valor: unknown) => setS(v => (v ? {...v, [campo]: valor} as Sugestao : v));
+  // Trocar a forma de pagamento ou o cartão recalcula o mês: no crédito, é o da fatura em que a compra de hoje cai.
+  const set = (campo: keyof Sugestao, valor: unknown) => setS(v => {
+    if (!v) return v;
+    const n = {...v, [campo]: valor} as Sugestao;
+    if (campo === 'forma_pagamento' || campo === 'cartao_id') {
+      const c = n.forma_pagamento === 'credit_card' ? cards.find(x => x.id === n.cartao_id) : undefined;
+      n.mes = mesDaCompra(n.data_compra, c?.closing_day, c?.due_day);
+    }
+    return n;
+  });
   const receita = s?.tipo === 'income';
   const formas = receita ? FORMAS_RECEITA : FORMAS_DESPESA;
   const faltaCartao = !!s && s.tipo === 'expense' && s.forma_pagamento === 'credit_card' && !s.cartao_id;
@@ -61,7 +71,8 @@ export default function Rapido({categories, people, cards}: {categories: Item[];
     if (!s || !podeLancar) return;
     const dados = {
       type: s.tipo, description: s.descricao.trim() || 'Lançamento', amount: s.valor,
-      installments_count: receita ? 1 : Math.max(1, Number(s.parcelas) || 1), start_month: s.mes,
+      installments_count: receita || s.recorrente ? 1 : Math.max(1, Number(s.parcelas) || 1), start_month: s.mes,
+      purchase_date: s.data_compra, recurring: s.recorrente, recurring_until: null,
       payment_method: s.forma_pagamento, credit_card_id: s.forma_pagamento === 'credit_card' ? s.cartao_id : null,
       category_id: s.categoria_id, person_id: s.pessoa_id, financial_account_id: null, notes: '',
     };
@@ -123,11 +134,11 @@ export default function Rapido({categories, people, cards}: {categories: Item[];
                   <input className="field" value={s.descricao} onChange={e => set('descricao', e.target.value)}/>
                 </label>
                 <label className="block">
-                  <span className={rotulo}>Valor (R$)</span>
+                  <span className={rotulo}>{s.recorrente ? 'Valor por mês (R$)' : 'Valor (R$)'}</span>
                   <input className={`field font-semibold ${Number(s.valor) > 0 ? '' : pendente}`} type="number" inputMode="decimal" min="0.01" step="0.01"
                     value={s.valor} onChange={e => set('valor', e.target.value)}/>
                 </label>
-                {!receita ? (
+                {!receita && !s.recorrente ? (
                   <label className="block">
                     <span className={rotulo}>Parcelas</span>
                     <input className="field" type="number" inputMode="numeric" min="1" max="120" value={s.parcelas}
@@ -163,6 +174,10 @@ export default function Rapido({categories, people, cards}: {categories: Item[];
                     </select>
                   </label>
                 )}
+                <label className="col-span-2 flex items-center gap-2 text-sm text-slate-600">
+                  <input type="checkbox" className="h-4 w-4 rounded border-slate-300" checked={s.recorrente} onChange={e => set('recorrente', e.target.checked)}/>
+                  Repete todo mês (assinatura ou conta fixa)
+                </label>
               </div>
 
               {(faltaCartao || faltaCategoria) && (
@@ -176,9 +191,13 @@ export default function Rapido({categories, people, cards}: {categories: Item[];
                 {enviando ? <Loader2 size={18} className="animate-spin"/> : <Send size={18}/>}
                 {enviando ? 'Lançando…' : `Lançar ${receita ? 'receita' : 'despesa'}${Number(s.valor) > 0 ? ` de ${money(Math.round(Number(s.valor) * 100))}` : ''}`}
               </button>
-              {!receita && Number(s.parcelas) > 1 && Number(s.valor) > 0 && (
-                <p className="mt-2 text-center text-xs text-slate-500">{s.parcelas}x de cerca de {money(Math.round(Number(s.valor) * 100 / s.parcelas))}, a partir deste mês</p>
-              )}
+              <p className="mt-2 text-center text-xs text-slate-500">
+                {s.recorrente
+                  ? <>Repete todo mês a partir de {nomeMes(s.mes)}, até você encerrar em Assinaturas.</>
+                  : !receita && Number(s.parcelas) > 1 && Number(s.valor) > 0
+                    ? <>{s.parcelas}x de cerca de {money(Math.round(Number(s.valor) * 100 / s.parcelas))}, a partir de {nomeMes(s.mes)}.</>
+                    : <>Entra em {nomeMes(s.mes)}{s.forma_pagamento === 'credit_card' && s.cartao_id ? ', na fatura do cartão' : ''}.</>}
+              </p>
             </div>
           )}
           {!s && erros.geral && <p className="mt-3 text-sm text-red-600">{erros.geral}</p>}

@@ -31,6 +31,29 @@ class FinanceController {
   $recent=$this->ocultarDadosDoDono($this->visiveis(Transaction::with(['person','category','creditCard','owner:id,name']),$r,'transactions')->latest()->limit(12)->get(),$r);
   return Inertia::render('Dashboard',array_merge($this->references($r),compact('month','totals','byPerson','byCategory','trend','recent')));
  }
+ /**
+  * Resumo de um mês para o modal do painel (clique na barra da projeção): totais, quanto já foi pago,
+  * por categoria, por cartão/forma de pagamento e as parcelas do mês. Cartão de outra conta não aparece.
+  */
+ public function resumoMes(Request $r){
+  $month=(string)$r->query('month');abort_unless(preg_match('/^\d{4}-(0[1-9]|1[0-2])$/',$month),422);$mes=$month.'-01';$uid=$this->uid($r);
+  $itens=$this->parcelas($r)->where('i.due_month',$mes)
+   ->leftJoin('categories as c','c.id','=','t.category_id')->leftJoin('people as p','p.id','=','t.person_id')->leftJoin('credit_cards as cc','cc.id','=','t.credit_card_id')
+   ->selectRaw("i.id,i.number,i.amount_cents,i.paid,t.id as transaction_id,t.description,t.type,t.payment_method,t.installments_count,t.recurring,t.user_id,COALESCE(c.name,'Sem categoria') as categoria,COALESCE(p.name,'Eu') as pessoa,CASE WHEN t.user_id=? THEN cc.name END as cartao",[$uid])
+   ->orderBy('t.type')->orderByDesc('i.amount_cents')->get();
+  $formas=['credit_card'=>'Crédito','debit_card'=>'Débito','pix'=>'Pix','cash'=>'Dinheiro','transfer'=>'Transferência','boleto'=>'Boleto','other'=>'Outro'];
+  $despesas=$itens->where('type','expense');$receitas=$itens->where('type','income');
+  $agrupar=fn($l,callable $chave)=>$l->groupBy($chave)->map(fn($g,$nome)=>['name'=>$nome,'total'=>(int)$g->sum('amount_cents'),'qtd'=>$g->count()])->sortByDesc('total')->values();
+  return response()->json([
+   'month'=>$month,
+   'expenses'=>(int)$despesas->sum('amount_cents'),'incomes'=>(int)$receitas->sum('amount_cents'),
+   'paid'=>(int)$despesas->where('paid',true)->sum('amount_cents'),
+   'recurring'=>(int)$despesas->where('recurring',true)->sum('amount_cents'),
+   'byCategory'=>$agrupar($despesas,fn($i)=>$i->categoria),
+   'byPayment'=>$agrupar($despesas,fn($i)=>$i->payment_method==='credit_card'?($i->cartao?:'Cartão de crédito'):($formas[$i->payment_method]??'Outro')),
+   'items'=>$itens->map(fn($i)=>['id'=>$i->id,'description'=>$i->description,'type'=>$i->type,'amount_cents'=>(int)$i->amount_cents,'paid'=>(bool)$i->paid,'number'=>(int)$i->number,'installments_count'=>(int)$i->installments_count,'recurring'=>(bool)$i->recurring,'categoria'=>$i->categoria,'pessoa'=>$i->pessoa,'pagamento'=>$i->payment_method==='credit_card'?($i->cartao?:'Crédito'):($formas[$i->payment_method]??'Outro'),'mine'=>(int)$i->user_id===$uid])->values(),
+  ]);
+ }
  public function manage(Request $request){
   $kind=$request->query('kind','transactions');abort_unless(in_array($kind,['transactions','people','categories','accounts','cards']),404);$uid=$this->uid($request);
   $rows=match($kind){
@@ -49,7 +72,9 @@ class FinanceController {
  private function transactionData(Request $r):array {
   // Pessoa é opcional (sem pessoa = lançamento do próprio usuário); só valem cadastros da própria conta.
   $uid=$this->uid($r);$meu=fn(string $tabela)=>Rule::exists($tabela,'id')->where('user_id',$uid)->whereNull('deleted_at');
-  $data=$r->validate(['person_id'=>['nullable',$meu('people')],'category_id'=>['nullable',$meu('categories')],'credit_card_id'=>['nullable',$meu('credit_cards')],'financial_account_id'=>['nullable',$meu('financial_accounts')],'type'=>'required|in:expense,income','payment_method'=>'required|in:credit_card,debit_card,pix,cash,transfer,boleto,other','description'=>'required|string|max:255','amount'=>'required|numeric|decimal:0,2|gt:0|max:999999999','installments_count'=>'required|integer|min:1|max:120','start_month'=>'required|date_format:Y-m-d','notes'=>'nullable|string|max:3000']);
+  $data=$r->validate(['person_id'=>['nullable',$meu('people')],'category_id'=>['nullable',$meu('categories')],'credit_card_id'=>['nullable',$meu('credit_cards')],'financial_account_id'=>['nullable',$meu('financial_accounts')],'type'=>'required|in:expense,income','payment_method'=>'required|in:credit_card,debit_card,pix,cash,transfer,boleto,other','description'=>'required|string|max:255','amount'=>'required|numeric|decimal:0,2|gt:0|max:999999999','installments_count'=>'required|integer|min:1|max:120','start_month'=>'required|date_format:Y-m-d','notes'=>'nullable|string|max:3000','purchase_date'=>'nullable|date_format:Y-m-d','recurring'=>'boolean','recurring_until'=>'nullable|date_format:Y-m-d']);
+  // Recorrente (todo mês): o valor é o de cada mês e não há parcelas; recurring_until vazio = sem fim.
+  $data['recurring']=(bool)($data['recurring']??false);if($data['recurring'])$data['installments_count']=1;
   $amount=round((float)$data['amount']*100);$data['amount_cents']=(int)$amount;unset($data['amount']);if($data['amount_cents']<=0)throw \Illuminate\Validation\ValidationException::withMessages(['amount'=>'Informe um valor maior que zero.']);
   if($data['type']==='income'&&$data['installments_count']>1)throw \Illuminate\Validation\ValidationException::withMessages(['installments_count'=>'Receitas não podem ser parceladas nesta versão.']);
   // Receita: tipo de receita obrigatório (Salário, Pensão, PJ...) e só formas de recebimento (sem cartão).
@@ -58,11 +83,14 @@ class FinanceController {
   if(($data['category_id']??null)&&Category::whereKey($data['category_id'])->value('type')!==$data['type'])throw \Illuminate\Validation\ValidationException::withMessages(['category_id'=>$data['type']==='income'?'Selecione um tipo de receita.':'Selecione uma categoria de despesa.']);
   if($data['payment_method']==='credit_card'&&!($data['credit_card_id']??null))throw \Illuminate\Validation\ValidationException::withMessages(['credit_card_id'=>'Selecione um cartão de crédito.']);
   $data['credit_card_id']=$data['payment_method']==='credit_card'?($data['credit_card_id']??null):null;
-  $data['person_id']=$data['person_id']??null;$data['start_month']=substr($data['start_month'],0,7).'-01';return $data;
+  $data['person_id']=$data['person_id']??null;$data['start_month']=substr($data['start_month'],0,7).'-01';
+  $data['recurring_until']=$data['recurring']&&($data['recurring_until']??null)?substr($data['recurring_until'],0,7).'-01':null;
+  if($data['recurring_until']&&$data['recurring_until']<$data['start_month'])throw \Illuminate\Validation\ValidationException::withMessages(['recurring_until'=>'O último mês precisa ser igual ou depois do mês de início.']);
+  return $data;
  }
  public function storeTransaction(Request $r,InstallmentService $service){$data=$this->transactionData($r)+['user_id'=>$this->uid($r)];DB::transaction(function()use($data,$service){$row=Transaction::create($data);$service->rebuild($row);Audit::write('create','transactions',$row->id,null,$row->toArray());});return back()->with('success','Lançamento cadastrado.');}
- public function updateTransaction(Request $r,Transaction $transaction,InstallmentService $service){$this->meu($r,$transaction);$data=$this->transactionData($r);if($transaction->installments()->where('paid',true)->exists())return back()->withErrors(['amount'=>'Não é possível alterar um lançamento com parcelas pagas.']);DB::transaction(function()use($transaction,$data,$service){$old=$transaction->toArray();$transaction->update($data);$service->rebuild($transaction);Audit::write('update','transactions',$transaction->id,$old,$transaction->fresh()->toArray());});return back()->with('success','Lançamento alterado.');}
- public function destroyTransaction(Request $r,Transaction $transaction){$this->meu($r,$transaction);if($transaction->installments()->where('paid',true)->exists())return back()->withErrors(['delete'=>'Não é possível excluir um lançamento com parcelas pagas.']);DB::transaction(function()use($transaction){$old=$transaction->toArray();$transaction->delete();Audit::write('delete','transactions',$transaction->id,$old,null);});return back()->with('success','Lançamento excluído.');}
+ public function updateTransaction(Request $r,Transaction $transaction,InstallmentService $service){$this->meu($r,$transaction);$data=$this->transactionData($r);if(!($transaction->recurring&&$data['recurring'])&&$transaction->installments()->where('paid',true)->exists())return back()->withErrors(['amount'=>$transaction->recurring?'Este lançamento recorrente já tem meses pagos e não pode deixar de ser recorrente. Para parar, use Encerrar em Assinaturas.':'Não é possível alterar um lançamento com parcelas pagas.']);DB::transaction(function()use($transaction,$data,$service){$old=$transaction->toArray();$transaction->update($data);$service->rebuild($transaction);Audit::write('update','transactions',$transaction->id,$old,$transaction->fresh()->toArray());});return back()->with('success','Lançamento alterado.');}
+ public function destroyTransaction(Request $r,Transaction $transaction){$this->meu($r,$transaction);if($transaction->installments()->where('paid',true)->exists())return back()->withErrors(['delete'=>$transaction->recurring?'Este lançamento recorrente já tem meses pagos. Para parar, use Encerrar em Assinaturas.':'Não é possível excluir um lançamento com parcelas pagas.']);DB::transaction(function()use($transaction){$old=$transaction->toArray();$transaction->delete();Audit::write('delete','transactions',$transaction->id,$old,null);});return back()->with('success','Lançamento excluído.');}
  public function paid(Request $r,Installment $installment){abort_unless((int)Transaction::withTrashed()->whereKey($installment->transaction_id)->value('user_id')===$this->uid($r),404);$r->validate(['paid'=>'required|boolean']);DB::transaction(function()use($r,$installment){$before=$installment->toArray();$installment->update(['paid'=>$r->boolean('paid'),'paid_at'=>$r->boolean('paid')?now():null]);Audit::write('payment','installments',(string)$installment->id,$before,$installment->fresh()->toArray());});return back()->with('success','Parcela atualizada.');}
  private function model(string $kind){return match($kind){'people'=>Person::class,'categories'=>Category::class,'accounts'=>FinancialAccount::class,'cards'=>CreditCard::class,default=>abort(404)};}
  private function fields(Request $r,string $kind,?string $id=null):array{$uid=$this->uid($r);if($kind==='people')$r->merge(['cpf'=>Cpf::normalizar($r->input('cpf'))]);return match($kind){

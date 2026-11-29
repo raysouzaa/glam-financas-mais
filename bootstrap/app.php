@@ -20,6 +20,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // Registro das mensagens do WhatsApp: guardado por 90 dias (Política de Privacidade, seção 6).
         $schedule->call(fn () => \Illuminate\Support\Facades\DB::table('whatsapp_mensagens')->where('created_at', '<', now()->subDays(90))->delete())
             ->daily()->name('whatsapp:limpar-mensagens')->withoutOverlapping();
+        // Recorrentes: gera os meses que faltam até 12 meses à frente.
+        $schedule->command('finance:recorrentes')->dailyAt('03:30')->withoutOverlapping();
         $schedule->command('finance:sync-sheets')->everyMinute()->withoutOverlapping()->when(fn () => config('services.google_sheets.sync_enabled'));
     })
     ->booted(function (): void {

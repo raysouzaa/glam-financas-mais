@@ -39,7 +39,7 @@ class LancamentoRapidoController
         return [
             'categories' => Category::where('user_id', $uid)->orderBy('name')->get(['id', 'name', 'type']),
             'people' => Person::where('user_id', $uid)->where('active', true)->orderBy('name')->get(['id', 'name']),
-            'cards' => CreditCard::where('user_id', $uid)->orderBy('name')->get(['id', 'name']),
+            'cards' => CreditCard::where('user_id', $uid)->orderBy('name')->get(['id', 'name', 'closing_day', 'due_day']),
         ];
     }
 }
