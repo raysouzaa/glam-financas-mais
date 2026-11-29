@@ -22,6 +22,7 @@ export function lancamentoNovo(type: 'expense' | 'income' = 'expense') {
     type, person_id: '', description: '', amount: '', installments_count: 1, start_month: data.slice(0, 7) + '-01',
     payment_method: type === 'income' ? 'pix' : 'credit_card', credit_card_id: '', category_id: '', financial_account_id: '', notes: '',
     purchase_date: data, recurring: false, recurring_until: '', repeticao: 'unica', modo_valor: 'total', duracao: 'sem_fim',
+    quitar_anteriores: true,
   };
 }
 
@@ -109,6 +110,15 @@ export function FormLancamento({f, people, categories, cards, accounts}: {f: any
   const ate = rep === 'mensal' ? ultimoMes(d) : '';
   const centavos = (v: number) => Math.round(v * 100);
 
+  // Lançamento novo que começa antes do mês atual: os meses que já passaram podem entrar como pagos/recebidos.
+  const meses = (m?: string) => m ? Number(m.slice(0, 4)) * 12 + Number(m.slice(5, 7)) - 1 : 0;
+  const totalMeses = rep === 'parcelado' ? parcelas : rep === 'mensal' ? (ate ? meses(ate) - meses(d.start_month) + 1 : Infinity) : 1;
+  const passados = d.id || !d.start_month ? 0 : Math.max(0, Math.min(meses(hoje()) - meses(d.start_month), totalMeses));
+  const oQue = rep === 'parcelado' ? (passados === 1 ? 'a parcela' : `as ${passados} parcelas`) : rep === 'mensal' ? (passados === 1 ? 'o mês' : `os ${passados} meses`) : 'este lançamento';
+  const rotuloQuitar = rep === 'unica'
+    ? (income ? 'Já recebi (o mês já passou)' : 'Já paguei (o mês já passou)')
+    : `Marcar ${oQue} de meses anteriores como ${income ? (passados === 1 ? 'recebido' : 'recebidos') : rep === 'parcelado' ? (passados === 1 ? 'paga' : 'pagas') : (passados === 1 ? 'pago' : 'pagos')}`;
+
   const resumo = !valor ? null
     : rep === 'parcelado' ? <>{parcelas}x de {money(centavos(porParcela))} = <b>{money(centavos(total))}</b>, de {nomeMes(d.start_month)} a {nomeMes(somarMeses(d.start_month, parcelas - 1))}{credito && cartao ? ' (faturas do cartão)' : ''}</>
     : rep === 'mensal' ? <><b>{money(centavos(valor))} por mês</b> de {nomeMes(d.start_month)} {ate ? <>a {nomeMes(ate)}</> : <>em diante, sem data para acabar ({money(centavos(valor * 12))} por ano)</>}</>
@@ -192,6 +202,15 @@ export function FormLancamento({f, people, categories, cards, accounts}: {f: any
     )}
 
     {resumo && <p className="sm:col-span-2 rounded-xl bg-brand-50 border border-brand-100 px-4 py-3 text-sm text-slate-700">{resumo}</p>}
+
+    {passados > 0 && (
+      <label className="sm:col-span-2 flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-slate-200 px-4 py-3 text-sm text-slate-700">
+        <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-brand-600" checked={d.quitar_anteriores !== false} onChange={e => f.setData('quitar_anteriores', e.target.checked)}/>
+        <span>{rotuloQuitar}
+          {d.quitar_anteriores !== false && rep !== 'mensal' && <span className="mt-1 block text-xs text-slate-500">{rep === 'parcelado' ? 'Com parcela paga' : `Depois de ${income ? 'recebido' : 'pago'}`}, o lançamento não pode mais ser editado nem excluído. Desmarque se ainda for ajustar.</span>}
+        </span>
+      </label>
+    )}
 
     <Campo className="sm:col-span-2" label="Observações (opcional)">
       <input className="field" value={d.notes || ''} onChange={e => f.setData('notes', e.target.value)}/>

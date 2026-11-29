@@ -96,7 +96,7 @@ export function ResumoMes({month, onClose}: {month: string; onClose: () => void}
                       </div>
                       <div className="text-right shrink-0">
                         <p className={`font-semibold tabular-nums ${i.type === 'income' ? 'text-emerald-700' : 'text-slate-900'}`}>{i.type === 'income' ? '+ ' : ''}{money(i.amount_cents)}</p>
-                        {i.type === 'expense' && <p className={`text-xs ${i.paid ? 'text-emerald-700' : 'text-slate-400'}`}>{i.paid ? 'Pago' : 'Em aberto'}</p>}
+                        <p className={`text-xs ${i.paid ? 'text-emerald-700' : 'text-slate-400'}`}>{i.type === 'income' ? (i.paid ? 'Recebido' : 'A receber') : (i.paid ? 'Pago' : 'Em aberto')}</p>
                       </div>
                     </li>
                   ))}
