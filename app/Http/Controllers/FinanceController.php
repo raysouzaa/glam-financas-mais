@@ -28,7 +28,8 @@ class FinanceController {
   $byPerson=$this->parcelas($r)->leftJoin('people as p','p.id','=','t.person_id')->where('t.type','expense')->where('i.due_month',$month.'-01')->selectRaw("COALESCE(p.name,'Eu') as name, SUM(i.amount_cents) as total")->groupByRaw("COALESCE(p.name,'Eu')")->orderByDesc('total')->get();
   $byCategory=$this->parcelas($r)->leftJoin('categories as c','c.id','=','t.category_id')->where('t.type','expense')->where('i.due_month',$month.'-01')->selectRaw("COALESCE(c.name,'Sem categoria') as name,SUM(i.amount_cents) as total")->groupByRaw("COALESCE(c.name,'Sem categoria')")->orderByDesc('total')->get();
   $trend=[];for($k=-2;$k<=5;$k++){$ym=\Carbon\CarbonImmutable::parse($month.'-01')->addMonths($k)->format('Y-m');$value=$this->parcelas($r)->where('t.type','expense')->where('i.due_month',$ym.'-01')->sum('i.amount_cents');$trend[]=['month'=>$ym,'total'=>(int)$value];}
-  $recent=$this->ocultarDadosDoDono($this->visiveis(Transaction::with(['person','category','creditCard','owner:id,name']),$r,'transactions')->latest()->limit(12)->get(),$r);
+  // Lançamentos do mês escolhido (competência): os que começam nele e os recorrentes que caem nele, do mais novo para o mais antigo.
+  $mes=$month.'-01';$recent=$this->ocultarDadosDoDono($this->visiveis(Transaction::with(['person','category','creditCard','owner:id,name']),$r,'transactions')->where(fn($q)=>$q->where('start_month',$mes)->orWhere(fn($w)=>$w->where('recurring',true)->whereHas('installments',fn($i)=>$i->where('due_month',$mes))))->orderByRaw('COALESCE(purchase_date,start_month) DESC')->orderByDesc('created_at')->limit(15)->get(),$r);
   return Inertia::render('Dashboard',array_merge($this->references($r),compact('month','totals','byPerson','byCategory','trend','recent')));
  }
  /**

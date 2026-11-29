@@ -109,7 +109,7 @@ export function ResumoMes({month, onClose}: {month: string; onClose: () => void}
 
         <div className="flex justify-end gap-2 border-t p-4">
           <button className="btn-plain" onClick={onClose}>Fechar</button>
-          <button className="btn-primary" onClick={() => { onClose(); router.get('/', {month}, {preserveScroll: true}); }}>Abrir o painel deste mês</button>
+          <button className="btn-primary" onClick={() => { onClose(); router.get('/', {month}); window.scrollTo({top: 0}); }}>Abrir o painel deste mês</button>
         </div>
       </div>
     </div>
