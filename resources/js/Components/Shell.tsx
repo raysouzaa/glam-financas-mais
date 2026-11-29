@@ -2,8 +2,8 @@ import React from 'react';
 import {Toasts} from './Toast';
 import {Link,router,usePage} from '@inertiajs/react';
 import Logo from './Logo';
-import {LayoutDashboard,ReceiptText,Users,Tags,Wallet,CreditCard,ShieldCheck,LogOut,Landmark,Menu,X,FileSpreadsheet,UserRound,Zap,Repeat} from 'lucide-react';
-const links=[['/','Dashboard',LayoutDashboard],['/rapido','Lançar rápido',Zap],['/cadastros?kind=transactions','Lançamentos',ReceiptText],['/assinaturas','Assinaturas',Repeat],['/cadastros?kind=people','Pessoas',Users],['/cadastros?kind=categories','Categorias',Tags],['/cadastros?kind=accounts','Contas',Landmark],['/cadastros?kind=cards','Cartões',CreditCard]] as const;
+import {LayoutDashboard,ReceiptText,Users,Tags,Wallet,CreditCard,ShieldCheck,LogOut,Landmark,Menu,X,FileSpreadsheet,UserRound,Zap,Repeat,CalendarRange} from 'lucide-react';
+const links=[['/','Dashboard',LayoutDashboard],['/anual','Visão anual',CalendarRange],['/rapido','Lançar rápido',Zap],['/cadastros?kind=transactions','Lançamentos',ReceiptText],['/assinaturas','Assinaturas',Repeat],['/cadastros?kind=people','Pessoas',Users],['/cadastros?kind=categories','Categorias',Tags],['/cadastros?kind=accounts','Contas',Landmark],['/cadastros?kind=cards','Cartões',CreditCard]] as const;
 // Cada conta tem o próprio financeiro; auditoria e importação da planilha são funções de sistema, só do admin.
 const adminLinks=[['/auditoria','Auditoria',ShieldCheck],['/admin/importar-dividas','Importar dívidas',FileSpreadsheet]] as const;
 /** Máscara de CPF enquanto digita: 12345678909 → 123.456.789-09 */

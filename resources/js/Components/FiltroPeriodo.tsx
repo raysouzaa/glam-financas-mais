@@ -4,11 +4,12 @@ import {CalendarDays} from 'lucide-react';
 import {SeletorMes} from './SeletorMes';
 import {hoje} from './fatura';
 
-type Periodo = {mes?: string; ano?: string; de?: string; ate?: string};
+type Periodo = {mes?: string; ano?: string; de?: string; ate?: string; periodo?: string; todos?: string};
 type Modo = 'todos' | 'mes' | 'ano' | 'datas';
 
 /**
- * Filtro de período da lista de lançamentos (?mes=, ?ano= ou ?de=&ate=). O filtro roda no servidor
+ * Filtro de período da lista de lançamentos (?mes=, ?ano= ou ?de=&ate=; sem nada, o servidor usa o mês atual
+ * e ?periodo=todos mostra tudo). O filtro roda no servidor
  * (FinanceController::filtroPeriodo); mês e ano seguem o mês do lançamento (no crédito, a fatura),
  * e "entre datas" segue a data da compra.
  */
@@ -20,7 +21,7 @@ export function FiltroPeriodo({periodo}: {periodo: Periodo}) {
 
   const ir = (p: Periodo) => {
     const q = new URLSearchParams(window.location.search);
-    ['mes', 'ano', 'de', 'ate'].forEach(k => q.delete(k));
+    ['mes', 'ano', 'de', 'ate', 'periodo'].forEach(k => q.delete(k));
     Object.entries(p).forEach(([k, v]) => v && q.set(k, v));
     router.get(window.location.pathname, Object.fromEntries(q), {preserveState: true, preserveScroll: true, replace: true});
   };
@@ -29,7 +30,7 @@ export function FiltroPeriodo({periodo}: {periodo: Periodo}) {
     m === 'mes' ? {mes: agora.slice(0, 7)}
       : m === 'ano' ? {ano: String(anoAtual)}
       : m === 'datas' ? {de: agora.slice(0, 8) + '01', ate: agora}
-      : {},
+      : {periodo: 'todos'},
   );
 
   return (

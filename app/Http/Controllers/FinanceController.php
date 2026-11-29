@@ -25,7 +25,7 @@ class FinanceController {
   $month=$r->query('month',now()->format('Y-m'));if(!preg_match('/^\d{4}-(0[1-9]|1[0-2])$/',$month))$month=now()->format('Y-m');
   $totals=$this->parcelas($r)->where('i.due_month',$month.'-01')->selectRaw("COALESCE(SUM(CASE WHEN t.type='expense' THEN i.amount_cents ELSE 0 END),0) as expenses,COALESCE(SUM(CASE WHEN t.type='income' THEN i.amount_cents ELSE 0 END),0) as incomes")->first();
   // Lançamento sem pessoa é do próprio dono da conta ("Eu").
-  $byPerson=$this->parcelas($r)->leftJoin('people as p','p.id','=','t.person_id')->where('t.type','expense')->where('i.due_month',$month.'-01')->selectRaw("COALESCE(p.name,'Eu') as name, SUM(i.amount_cents) as total")->groupByRaw("COALESCE(p.name,'Eu')")->orderByDesc('total')->get();
+  [$pessoaSql,$pessoaArgs]=$this->nomePessoa($r);$byPerson=$this->parcelas($r)->leftJoin('people as p','p.id','=','t.person_id')->where('t.type','expense')->where('i.due_month',$month.'-01')->selectRaw("$pessoaSql as name, SUM(i.amount_cents) as total",$pessoaArgs)->groupByRaw($pessoaSql,$pessoaArgs)->orderByDesc('total')->get();
   $byCategory=$this->parcelas($r)->leftJoin('categories as c','c.id','=','t.category_id')->where('t.type','expense')->where('i.due_month',$month.'-01')->selectRaw("COALESCE(c.name,'Sem categoria') as name,SUM(i.amount_cents) as total")->groupByRaw("COALESCE(c.name,'Sem categoria')")->orderByDesc('total')->get();
   $trend=[];for($k=-2;$k<=5;$k++){$ym=\Carbon\CarbonImmutable::parse($month.'-01')->addMonths($k)->format('Y-m');$value=$this->parcelas($r)->where('t.type','expense')->where('i.due_month',$ym.'-01')->sum('i.amount_cents');$trend[]=['month'=>$ym,'total'=>(int)$value];}
   // Lançamentos do mês escolhido (competência): os que começam nele e os recorrentes que caem nele, do mais novo para o mais antigo.
@@ -40,7 +40,7 @@ class FinanceController {
   $month=(string)$r->query('month');abort_unless(preg_match('/^\d{4}-(0[1-9]|1[0-2])$/',$month),422);$mes=$month.'-01';$uid=$this->uid($r);
   $itens=$this->parcelas($r)->where('i.due_month',$mes)
    ->leftJoin('categories as c','c.id','=','t.category_id')->leftJoin('people as p','p.id','=','t.person_id')->leftJoin('credit_cards as cc','cc.id','=','t.credit_card_id')
-   ->selectRaw("i.id,i.number,i.amount_cents,i.paid,t.id as transaction_id,t.description,t.type,t.payment_method,t.installments_count,t.recurring,t.user_id,COALESCE(c.name,'Sem categoria') as categoria,COALESCE(p.name,'Eu') as pessoa,CASE WHEN t.user_id=? THEN cc.name END as cartao",[$uid])
+   ->selectRaw("i.id,i.number,i.amount_cents,i.paid,t.id as transaction_id,t.description,t.type,t.payment_method,t.installments_count,t.recurring,t.user_id,COALESCE(c.name,'Sem categoria') as categoria,".$this->nomePessoa($r)[0]." as pessoa,CASE WHEN t.user_id=? THEN cc.name END as cartao",array_merge($this->nomePessoa($r)[1],[$uid]))
    ->orderBy('t.type')->orderByDesc('i.amount_cents')->get();
   $formas=['credit_card'=>'Crédito','debit_card'=>'Débito','pix'=>'Pix','cash'=>'Dinheiro','transfer'=>'Transferência','boleto'=>'Boleto','other'=>'Outro'];
   $despesas=$itens->where('type','expense');$receitas=$itens->where('type','income');
@@ -58,16 +58,52 @@ class FinanceController {
  /**
   * Filtro de período da lista de lançamentos: ?mes=AAAA-MM ou ?ano=AAAA pelo mês do lançamento
   * (o de início, que no crédito é a fatura; recorrentes entram nos meses em que caem), ou ?de=&ate=
-  * (AAAA-MM-DD) pela data da compra (ou o mês, em lançamentos antigos sem data). Sem filtro, tudo.
+  * (AAAA-MM-DD) pela data da compra (ou o mês, em lançamentos antigos sem data). Sem filtro, o mês atual; ?periodo=todos mostra tudo.
   */
  private function filtroPeriodo($q,Request $r){
   $intervalo=function($ini,$fim)use($q){return $q->where(fn($w)=>$w->whereBetween('start_month',[$ini,$fim])->orWhere(fn($x)=>$x->where('recurring',true)->whereHas('installments',fn($i)=>$i->whereBetween('due_month',[$ini,$fim]))));};
-  if(preg_match('/^\d{4}-(0[1-9]|1[0-2])$/',(string)$r->query('mes')))return $intervalo($r->query('mes').'-01',$r->query('mes').'-01');
+  if($r->query('periodo')==='todos')return $q;
+  $mes=(string)$r->query('mes');if($mes===''&&!$r->hasAny(['ano','de','ate']))$mes=now()->format('Y-m'); // padrão: o mês atual
+  if(preg_match('/^\d{4}-(0[1-9]|1[0-2])$/',$mes))return $intervalo($mes.'-01',$mes.'-01');
   if(preg_match('/^\d{4}$/',(string)$r->query('ano')))return $intervalo($r->query('ano').'-01-01',$r->query('ano').'-12-01');
   $de=(string)$r->query('de');$ate=(string)$r->query('ate');$data='/^\d{4}-\d{2}-\d{2}$/';
   if(preg_match($data,$de))$q->whereRaw('COALESCE(purchase_date,start_month) >= ?',[$de]);
   if(preg_match($data,$ate))$q->whereRaw('COALESCE(purchase_date,start_month) <= ?',[$ate]);
   return $q;
+ }
+ /**
+  * Nome da pessoa nos agrupamentos ("Por pessoa"): é "Eu" o lançamento sem pessoa e também o que
+  * fala de quem está vendo, ou seja, a Pessoa com o CPF da conta (na própria conta ou cadastrada
+  * por outra conta e aceita no vínculo). Espera o join "people as p".
+  * @return array{0:string,1:array}
+  */
+ private function nomePessoa(Request $r):array{
+  // Valores no próprio SQL (id inteiro e CPF só com dígitos), sem parâmetros: o PostgreSQL só aceita
+  // o GROUP BY pela mesma expressão do SELECT se ela for idêntica, e parâmetros diferentes ($1, $3) não são.
+  $uid=$this->uid($r);$cpf=preg_replace('/\D/','',(string)$r->user()->cpf);
+  return ["CASE WHEN p.id IS NULL OR p.user_id<>$uid".($cpf!==''?" OR p.cpf='$cpf'":'')." THEN 'Eu' ELSE p.name END",[]];
+ }
+ /**
+  * Visão anual (/anual?ano=AAAA): despesas e receitas mês a mês, despesas por categoria em cada mês
+  * (com o total do ano anterior para comparar), por cartão/forma de pagamento, por pessoa e receitas por tipo.
+  * Tudo pelas parcelas (due_month), como o painel.
+  */
+ public function anual(Request $r){
+  $ano=(int)$r->query('ano',now()->year);if($ano<2000||$ano>2100)$ano=now()->year;
+  $ini="$ano-01-01";$fim="$ano-12-01";$uid=$this->uid($r);
+  $meses=array_fill(0,12,['expenses'=>0,'incomes'=>0,'recurring'=>0]);
+  foreach($this->parcelas($r)->whereBetween('i.due_month',[$ini,$fim])->selectRaw("EXTRACT(MONTH FROM i.due_month)::int as m,SUM(CASE WHEN t.type='expense' THEN i.amount_cents ELSE 0 END) as e,SUM(CASE WHEN t.type='income' THEN i.amount_cents ELSE 0 END) as rc,SUM(CASE WHEN t.type='expense' AND t.recurring THEN i.amount_cents ELSE 0 END) as fx")->groupByRaw('EXTRACT(MONTH FROM i.due_month)')->get() as $l)$meses[$l->m-1]=['expenses'=>(int)$l->e,'incomes'=>(int)$l->rc,'recurring'=>(int)$l->fx];
+  $porCategoria=function(int $a,string $tipo)use($r){return $this->parcelas($r)->leftJoin('categories as c','c.id','=','t.category_id')->where('t.type',$tipo)->whereBetween('i.due_month',["$a-01-01","$a-12-01"])->selectRaw("COALESCE(c.name,'Sem categoria') as nome,EXTRACT(MONTH FROM i.due_month)::int as m,SUM(i.amount_cents) as total")->groupByRaw("COALESCE(c.name,'Sem categoria'),EXTRACT(MONTH FROM i.due_month)")->get();};
+  $anterior=$porCategoria($ano-1,'expense')->groupBy('nome')->map(fn($g)=>(int)$g->sum('total'));
+  $categorias=$porCategoria($ano,'expense')->groupBy('nome')->map(function($g,$nome)use($anterior){$v=array_fill(0,12,0);foreach($g as $l)$v[$l->m-1]=(int)$l->total;return ['name'=>$nome,'months'=>$v,'total'=>array_sum($v),'previous'=>$anterior[$nome]??0];})->sortByDesc('total')->values();
+  $receitas=$porCategoria($ano,'income')->groupBy('nome')->map(fn($g,$nome)=>['name'=>$nome,'total'=>(int)$g->sum('total')])->sortByDesc('total')->values();
+  $formas=['credit_card'=>'Crédito','debit_card'=>'Débito','pix'=>'Pix','cash'=>'Dinheiro','transfer'=>'Transferência','boleto'=>'Boleto','other'=>'Outro'];
+  $pagamentos=$this->parcelas($r)->leftJoin('credit_cards as cc','cc.id','=','t.credit_card_id')->where('t.type','expense')->whereBetween('i.due_month',[$ini,$fim])->selectRaw("t.payment_method,CASE WHEN t.user_id=$uid THEN cc.name END as cartao,SUM(i.amount_cents) as total")->groupByRaw("t.payment_method,CASE WHEN t.user_id=$uid THEN cc.name END")->get()
+   ->groupBy(fn($l)=>$l->payment_method==='credit_card'?($l->cartao?:'Cartão de crédito'):($formas[$l->payment_method]??'Outro'))->map(fn($g,$nome)=>['name'=>$nome,'total'=>(int)$g->sum('total')])->sortByDesc('total')->values();
+  [$pessoaSql]=$this->nomePessoa($r);
+  $pessoas=$this->parcelas($r)->leftJoin('people as p','p.id','=','t.person_id')->where('t.type','expense')->whereBetween('i.due_month',[$ini,$fim])->selectRaw("$pessoaSql as name,SUM(i.amount_cents) as total")->groupByRaw($pessoaSql)->orderByDesc('total')->get()->map(fn($l)=>['name'=>$l->name,'total'=>(int)$l->total]);
+  $anteriorTotal=(int)$this->parcelas($r)->where('t.type','expense')->whereBetween('i.due_month',[($ano-1).'-01-01',($ano-1).'-12-01'])->sum('i.amount_cents');
+  return Inertia::render('Anual',['ano'=>$ano,'meses'=>$meses,'categorias'=>$categorias,'receitas'=>$receitas,'pagamentos'=>$pagamentos,'pessoas'=>$pessoas,'anteriorTotal'=>$anteriorTotal]);
  }
  public function manage(Request $request){
   $kind=$request->query('kind','transactions');abort_unless(in_array($kind,['transactions','people','categories','accounts','cards']),404);$uid=$this->uid($request);
@@ -77,7 +113,7 @@ class FinanceController {
    'categories'=>Category::where('user_id',$uid)->orderBy('name')->get(),
    'accounts'=>FinancialAccount::where('user_id',$uid)->orderBy('name')->get(),
    'cards'=>CreditCard::where('user_id',$uid)->orderBy('name')->get()};
-  return Inertia::render('Manage',array_merge($this->references($request),['kind'=>$kind,'rows'=>$rows,'periodo'=>$request->only(['mes','ano','de','ate'])]));
+  return Inertia::render('Manage',array_merge($this->references($request),['kind'=>$kind,'rows'=>$rows,'periodo'=>$request->query('periodo')==='todos'?['todos'=>'1']:($request->hasAny(['mes','ano','de','ate'])?$request->only(['mes','ano','de','ate']):['mes'=>now()->format('Y-m')])]));
  }
  /**
   * Marca as pessoas com CPF cujo dono do CPF já aceitou o vínculo (link_accepted). Não diferencia

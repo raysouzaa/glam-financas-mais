@@ -29,6 +29,8 @@ Route::middleware('auth')->group(function(){
  Route::post('/assinaturas/{transaction}/encerrar',[AssinaturasController::class,'encerrar'])->name('subscriptions.end');
  Route::post('/assinaturas/{transaction}/reativar',[AssinaturasController::class,'reativar'])->name('subscriptions.restart');
  Route::post('/assinaturas/{transaction}/tornar-recorrente',[AssinaturasController::class,'tornarRecorrente'])->name('subscriptions.make');
+ // Visão anual: mês a mês e por categoria.
+ Route::get('/anual',[FinanceController::class,'anual'])->name('annual');
  Route::get('/painel/mes',[FinanceController::class,'resumoMes'])->middleware('throttle:60,1')->name('dashboard.month');
  // Lançamento rápido: escreve "mercado 45,90", confere e lança (base da integração com o WhatsApp).
  Route::get('/rapido',[LancamentoRapidoController::class,'page'])->name('rapido');
