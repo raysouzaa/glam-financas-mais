@@ -55,15 +55,29 @@ class FinanceController {
    'items'=>$itens->map(fn($i)=>['id'=>$i->id,'description'=>$i->description,'type'=>$i->type,'amount_cents'=>(int)$i->amount_cents,'paid'=>(bool)$i->paid,'number'=>(int)$i->number,'installments_count'=>(int)$i->installments_count,'recurring'=>(bool)$i->recurring,'categoria'=>$i->categoria,'pessoa'=>$i->pessoa,'pagamento'=>$i->payment_method==='credit_card'?($i->cartao?:'Crédito'):($formas[$i->payment_method]??'Outro'),'mine'=>(int)$i->user_id===$uid])->values(),
   ]);
  }
+ /**
+  * Filtro de período da lista de lançamentos: ?mes=AAAA-MM ou ?ano=AAAA pelo mês do lançamento
+  * (o de início, que no crédito é a fatura; recorrentes entram nos meses em que caem), ou ?de=&ate=
+  * (AAAA-MM-DD) pela data da compra (ou o mês, em lançamentos antigos sem data). Sem filtro, tudo.
+  */
+ private function filtroPeriodo($q,Request $r){
+  $intervalo=function($ini,$fim)use($q){return $q->where(fn($w)=>$w->whereBetween('start_month',[$ini,$fim])->orWhere(fn($x)=>$x->where('recurring',true)->whereHas('installments',fn($i)=>$i->whereBetween('due_month',[$ini,$fim]))));};
+  if(preg_match('/^\d{4}-(0[1-9]|1[0-2])$/',(string)$r->query('mes')))return $intervalo($r->query('mes').'-01',$r->query('mes').'-01');
+  if(preg_match('/^\d{4}$/',(string)$r->query('ano')))return $intervalo($r->query('ano').'-01-01',$r->query('ano').'-12-01');
+  $de=(string)$r->query('de');$ate=(string)$r->query('ate');$data='/^\d{4}-\d{2}-\d{2}$/';
+  if(preg_match($data,$de))$q->whereRaw('COALESCE(purchase_date,start_month) >= ?',[$de]);
+  if(preg_match($data,$ate))$q->whereRaw('COALESCE(purchase_date,start_month) <= ?',[$ate]);
+  return $q;
+ }
  public function manage(Request $request){
   $kind=$request->query('kind','transactions');abort_unless(in_array($kind,['transactions','people','categories','accounts','cards']),404);$uid=$this->uid($request);
   $rows=match($kind){
-   'transactions'=>$this->ocultarDadosDoDono($this->visiveis(Transaction::with(['person','category','creditCard','financialAccount','installments'=>fn($q)=>$q->orderBy('number'),'owner:id,name']),$request,'transactions')->latest()->limit(300)->get(),$request),
+   'transactions'=>$this->ocultarDadosDoDono($this->filtroPeriodo($this->visiveis(Transaction::with(['person','category','creditCard','financialAccount','installments'=>fn($q)=>$q->orderBy('number'),'owner:id,name']),$request,'transactions'),$request)->orderByRaw('COALESCE(purchase_date,start_month) DESC')->orderByDesc('created_at')->limit(500)->get(),$request),
    'people'=>$this->comVinculo(Person::where('user_id',$uid)->orderBy('name')->get(),$uid),
    'categories'=>Category::where('user_id',$uid)->orderBy('name')->get(),
    'accounts'=>FinancialAccount::where('user_id',$uid)->orderBy('name')->get(),
    'cards'=>CreditCard::where('user_id',$uid)->orderBy('name')->get()};
-  return Inertia::render('Manage',array_merge($this->references($request),['kind'=>$kind,'rows'=>$rows]));
+  return Inertia::render('Manage',array_merge($this->references($request),['kind'=>$kind,'rows'=>$rows,'periodo'=>$request->only(['mes','ano','de','ate'])]));
  }
  /**
   * Marca as pessoas com CPF cujo dono do CPF já aceitou o vínculo (link_accepted). Não diferencia
