@@ -21,7 +21,7 @@ export function FiltroPeriodo({periodo}: {periodo: Periodo}) {
 
   const ir = (p: Periodo) => {
     const q = new URLSearchParams(window.location.search);
-    ['mes', 'ano', 'de', 'ate', 'periodo'].forEach(k => q.delete(k));
+    ['mes', 'ano', 'de', 'ate', 'periodo', 'pagina'].forEach(k => q.delete(k));
     Object.entries(p).forEach(([k, v]) => v && q.set(k, v));
     router.get(window.location.pathname, Object.fromEntries(q), {preserveState: true, preserveScroll: true, replace: true});
   };

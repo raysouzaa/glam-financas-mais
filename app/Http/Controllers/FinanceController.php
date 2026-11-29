@@ -55,6 +55,27 @@ class FinanceController {
    'items'=>$itens->map(fn($i)=>['id'=>$i->id,'description'=>$i->description,'type'=>$i->type,'amount_cents'=>(int)$i->amount_cents,'paid'=>(bool)$i->paid,'number'=>(int)$i->number,'installments_count'=>(int)$i->installments_count,'recurring'=>(bool)$i->recurring,'categoria'=>$i->categoria,'pessoa'=>$i->pessoa,'pagamento'=>$i->payment_method==='credit_card'?($i->cartao?:'Crédito'):($formas[$i->payment_method]??'Outro'),'mine'=>(int)$i->user_id===$uid])->values(),
   ]);
  }
+ /** Itens por página na lista de lançamentos. */
+ private const POR_PAGINA=30;
+ /**
+  * Lista de lançamentos paginada no servidor (?pagina=). Período, pesquisa (?busca=, na descrição, pessoa,
+  * categoria e em quem cadastrou) e tipo (?tipo=expense|income) também são filtrados aqui. O resumo de
+  * despesas e receitas soma tudo o que bate com período e pesquisa, não só a página aberta.
+  */
+ private function listaLancamentos(Request $r):array{
+  $busca=trim(mb_substr((string)$r->query('busca'),0,100));$tipo=in_array($r->query('tipo'),['expense','income'],true)?$r->query('tipo'):'todos';
+  $base=$this->filtroPeriodo($this->visiveis(Transaction::query(),$r,'transactions'),$r);
+  if($busca!==''){$like='%'.addcslashes($busca,'%_\\').'%';$base->where(fn($w)=>$w->where('description','ilike',$like)
+   ->orWhereHas('person',fn($q)=>$q->where('name','ilike',$like))->orWhereHas('category',fn($q)=>$q->where('name','ilike',$like))
+   ->orWhereHas('owner',fn($q)=>$q->where('name','ilike',$like)));}
+  $resumo=['expense'=>['total'=>0,'qtd'=>0],'income'=>['total'=>0,'qtd'=>0]];
+  foreach((clone $base)->toBase()->selectRaw('type,COUNT(*) as qtd,COALESCE(SUM(amount_cents),0) as total')->groupBy('type')->get() as $l)$resumo[$l->type]=['total'=>(int)$l->total,'qtd'=>(int)$l->qtd];
+  if($tipo!=='todos')$base->where('type',$tipo);
+  $pagina=$base->with(['person','category','creditCard','financialAccount','installments'=>fn($q)=>$q->orderBy('number'),'owner:id,name'])
+   ->orderByRaw('COALESCE(purchase_date,start_month) DESC')->orderByDesc('created_at')->orderBy('id')->paginate(self::POR_PAGINA,['*'],'pagina');
+  return ['rows'=>$this->ocultarDadosDoDono($pagina->getCollection(),$r)->values(),'resumo'=>$resumo,'filtros'=>['busca'=>$busca,'tipo'=>$tipo],
+   'pagina'=>['atual'=>$pagina->currentPage(),'ultima'=>$pagina->lastPage(),'total'=>$pagina->total(),'de'=>$pagina->firstItem(),'ate'=>$pagina->lastItem()]];
+ }
  /**
   * Filtro de período da lista de lançamentos: ?mes=AAAA-MM ou ?ano=AAAA pelo mês do lançamento
   * (o de início, que no crédito é a fatura; recorrentes entram nos meses em que caem), ou ?de=&ate=
@@ -108,12 +129,13 @@ class FinanceController {
  public function manage(Request $request){
   $kind=$request->query('kind','transactions');abort_unless(in_array($kind,['transactions','people','categories','accounts','cards']),404);$uid=$this->uid($request);
   $rows=match($kind){
-   'transactions'=>$this->ocultarDadosDoDono($this->filtroPeriodo($this->visiveis(Transaction::with(['person','category','creditCard','financialAccount','installments'=>fn($q)=>$q->orderBy('number'),'owner:id,name']),$request,'transactions'),$request)->orderByRaw('COALESCE(purchase_date,start_month) DESC')->orderByDesc('created_at')->limit(500)->get(),$request),
+   'transactions'=>null,
    'people'=>$this->comVinculo(Person::where('user_id',$uid)->orderBy('name')->get(),$uid),
    'categories'=>Category::where('user_id',$uid)->orderBy('name')->get(),
    'accounts'=>FinancialAccount::where('user_id',$uid)->orderBy('name')->get(),
    'cards'=>CreditCard::where('user_id',$uid)->orderBy('name')->get()};
-  return Inertia::render('Manage',array_merge($this->references($request),['kind'=>$kind,'rows'=>$rows,'periodo'=>$request->query('periodo')==='todos'?['todos'=>'1']:($request->hasAny(['mes','ano','de','ate'])?$request->only(['mes','ano','de','ate']):['mes'=>now()->format('Y-m')])]));
+  $lista=$kind==='transactions'?$this->listaLancamentos($request):[];if($kind==='transactions')$rows=$lista['rows'];unset($lista['rows']);
+  return Inertia::render('Manage',array_merge($this->references($request),$lista,['kind'=>$kind,'rows'=>$rows,'periodo'=>$request->query('periodo')==='todos'?['todos'=>'1']:($request->hasAny(['mes','ano','de','ate'])?$request->only(['mes','ano','de','ate']):['mes'=>now()->format('Y-m')])]));
  }
  /**
   * Marca as pessoas com CPF cujo dono do CPF já aceitou o vínculo (link_accepted). Não diferencia
