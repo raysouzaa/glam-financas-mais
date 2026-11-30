@@ -17,4 +17,5 @@ import Termos from './Pages/Termos';
 import Privacidade from './Pages/Privacidade';
 import Rapido from './Pages/Rapido';
 import AvisoCookies from './Components/AvisoCookies';
-createInertiaApp({resolve:(name)=>({Dashboard,Login,Manage,Audit,Register,CardDebts,ForgotPassword,ResetPassword,Profile,Inicio,Termos,Privacidade,Rapido,Assinaturas,Anual} as Record<string,any>)[name],setup({el,App,props}){createRoot(el).render(<><App {...props}/><AvisoCookies/></>);},progress:{color:'#1e4fd8'}});
+import {ConfirmarHost} from './Components/Confirmar';
+createInertiaApp({resolve:(name)=>({Dashboard,Login,Manage,Audit,Register,CardDebts,ForgotPassword,ResetPassword,Profile,Inicio,Termos,Privacidade,Rapido,Assinaturas,Anual} as Record<string,any>)[name],setup({el,App,props}){createRoot(el).render(<><App {...props}/><AvisoCookies/><ConfirmarHost/></>);},progress:{color:'#1e4fd8'}});

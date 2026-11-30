@@ -2,6 +2,7 @@ import React from 'react';
 import {Link, router} from '@inertiajs/react';
 import {Bar} from 'react-chartjs-2';
 import {Chart as ChartJS, BarElement, CategoryScale, LinearScale, Tooltip, Legend} from 'chart.js';
+import {COR, BARRA, EIXOS} from '../Components/graficos';
 import {ChevronLeft, ChevronRight, TrendingDown, TrendingUp, Wallet, CalendarRange, ArrowUpRight} from 'lucide-react';
 import {Shell, money, Empty} from '../Components/Shell';
 import {ResumoMes} from '../Components/ResumoMes';
@@ -99,11 +100,12 @@ export default function Anual({ano, meses, categorias, receitas, pagamentos, pes
           <div className="h-72">
             <Bar
               data={{labels: MESES, datasets: [
-                {label: 'Despesas', data: meses.map(m => m.expenses / 100), backgroundColor: '#1e4fd8', borderRadius: 6},
-                {label: 'Receitas', data: meses.map(m => m.incomes / 100), backgroundColor: '#5aa9ff', borderRadius: 6},
+                {label: 'Despesas', data: meses.map(m => m.expenses / 100), backgroundColor: COR.despesa, ...BARRA},
+                {label: 'Receitas', data: meses.map(m => m.incomes / 100), backgroundColor: COR.receita, ...BARRA},
               ]}}
               options={{
                 responsive: true, maintainAspectRatio: false,
+                scales: {...EIXOS, y: {...EIXOS.y, ticks: {...EIXOS.y.ticks, callback: (v: any) => money(Number(v) * 100).replace(',00', '')}}},
                 plugins: {legend: {position: 'bottom'}, tooltip: {callbacks: {label: (c: any) => `${c.dataset.label}: ${money(Math.round(c.raw * 100))}`}}},
                 onClick: (_e: any, el: any[]) => { if (el.length) setMesAberto(`${ano}-${String(el[0].index + 1).padStart(2, '0')}`); },
                 onHover: (e: any, el: any[]) => { const t = e?.native?.target; if (t) t.style.cursor = el.length ? 'pointer' : 'default'; },
@@ -124,7 +126,32 @@ export default function Anual({ano, meses, categorias, receitas, pagamentos, pes
           <p className="text-xs text-slate-400">Valores em reais. Quanto mais forte a cor, maior o gasto.</p>
         </div>
         {!categorias.length ? <Empty>Nenhuma despesa em {ano}.</Empty> : (
-          <div className="overflow-x-auto">
+          <>
+          {/* Celular: uma linha por categoria com total, comparação e uma faixa de 12 meses (mesma escala de cor). */}
+          <ul className="divide-y divide-slate-100 border-t border-slate-100 md:hidden">
+            {categorias.map(c => {
+              const v = variacao(c.total, c.previous);
+              return (
+                <li key={c.name} className="min-h-16 px-4 py-3">
+                  <div className="flex items-baseline justify-between gap-3 text-sm">
+                    <span className="min-w-0 truncate font-medium text-slate-800">{c.name}</span>
+                    <span className="shrink-0 text-right"><b className="tabular-nums">{money(c.total)}</b>
+                      <span className={`ml-2 text-xs tabular-nums ${v === null ? 'text-slate-400' : v > 0 ? 'text-rose-600' : 'text-emerald-700'}`}>{v === null ? 'novo' : `${v > 0 ? '+' : ''}${v}%`}</span></span>
+                  </div>
+                  <div className="mt-2 grid grid-cols-12 gap-0.5" aria-label={`${c.name} mês a mês`}>
+                    {c.months.map((val, i) => (
+                      <span key={i} title={`${MESES[i]}: ${money(val)}`} className="h-3 rounded-sm bg-slate-100"
+                        style={val ? {backgroundColor: `rgba(30, 79, 216, ${0.06 + 0.5 * val / maxCelula})`} : undefined}/>
+                    ))}
+                  </div>
+                </li>
+              );
+            })}
+            <li className="flex min-h-14 items-center justify-between bg-slate-50 px-4 text-sm font-semibold">
+              <span>Total</span><span className="tabular-nums">{money(despesas)}{vsAnterior !== null && <span className="ml-2 text-xs">{`${vsAnterior > 0 ? '+' : ''}${vsAnterior}%`}</span>}</span>
+            </li>
+          </ul>
+          <div className="hidden overflow-x-auto md:block">
             <table className="table">
               <thead>
                 <tr>
@@ -159,6 +186,7 @@ export default function Anual({ano, meses, categorias, receitas, pagamentos, pes
               </tbody>
             </table>
           </div>
+          </>
         )}
       </section>
 

@@ -2,6 +2,7 @@ import React from 'react';
 import {router} from '@inertiajs/react';
 import {Link2,Link2Off,MessageCircle,UserRound} from 'lucide-react';
 import {Shell} from '../Components/Shell';
+import {confirmar} from '../Components/Confirmar';
 
 type Conta={name:string,email:string,cpf:string|null};
 type Whatsapp={ativo:boolean,numero_bot:string,numero_bot_formatado:string|null,conectado:string|null,conectado_em:string|null,codigo:string|null,codigo_expira:number|null};
@@ -13,7 +14,7 @@ export default function Profile({conta,vinculos,whatsapp}:{conta:Conta,vinculos:
  const [enviando,setEnviando]=React.useState<number|null>(null);
  const opcoes=(id:number)=>({preserveScroll:true,onStart:()=>setEnviando(id),onFinish:()=>setEnviando(null)});
  const aceitar=(v:Vinculo)=>router.post(`/perfil/vinculos/${v.owner_id}`,{},opcoes(v.owner_id));
- const remover=(v:Vinculo)=>{if(confirm(`Remover o vínculo com ${v.owner_name}? Os lançamentos deixam de aparecer para você. ${v.owner_name} continua com eles normalmente.`))router.delete(`/perfil/vinculos/${v.owner_id}`,opcoes(v.owner_id))};
+ const remover=async(v:Vinculo)=>{if(await confirmar(`Remover o vínculo com ${v.owner_name}? Os lançamentos deixam de aparecer para você. ${v.owner_name} continua com eles normalmente.`,{titulo:'Remover vínculo',confirmar:'Remover',perigo:true}))router.delete(`/perfil/vinculos/${v.owner_id}`,opcoes(v.owner_id))};
  const compras=(n:number)=>n===1?'1 lançamento':`${n} lançamentos`;
  return <Shell title="Meu perfil" subtitle="Seus dados, o WhatsApp e os vínculos com contas de outras pessoas">
   <div className="grid lg:grid-cols-5 gap-5 max-w-6xl">
@@ -32,12 +33,12 @@ export default function Profile({conta,vinculos,whatsapp}:{conta:Conta,vinculos:
     {!vinculos.length&&<p className="text-sm text-slate-400 border border-dashed border-slate-200 rounded-xl p-5 text-center">{conta.cpf?'Ninguém cadastrou lançamentos no seu CPF até agora.':'Sua conta não tem CPF informado, então não há como vincular lançamentos a ela.'}</p>}
     <ul className="space-y-3">{vinculos.map(v=><li key={v.owner_id} className="border border-slate-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
      <div className="min-w-0 text-sm">
-      <p className="font-semibold text-slate-800 flex flex-wrap items-center gap-2">{v.owner_name}<span className={`text-xs font-medium rounded-full px-2 py-0.5 ${rotulos[v.status][1]}`}>{rotulos[v.status][0]}</span></p>
+      <p className="font-semibold text-slate-800 flex flex-wrap items-center gap-2">{v.owner_name}<span className={`badge ${rotulos[v.status][1]}`}>{rotulos[v.status][0]}</span></p>
       <p className="text-slate-500 mt-1">Cadastrou você como <b className="text-slate-700">{v.person_name}</b> · {compras(v.compras)}</p>
      </div>
      {v.status==='accepted'
-      ?<button className="btn-plain flex items-center gap-2 text-sm disabled:opacity-60" disabled={enviando===v.owner_id} onClick={()=>remover(v)}><Link2Off size={16}/> Remover vínculo</button>
-      :<button className="btn-primary flex items-center gap-2 text-sm disabled:opacity-60" disabled={enviando===v.owner_id} onClick={()=>aceitar(v)}><Link2 size={16}/> {v.status==='removed'?'Vincular de novo':'Aceitar vínculo'}</button>}
+      ?<button className="btn-plain flex items-center gap-2 text-sm" disabled={enviando===v.owner_id} onClick={()=>remover(v)}><Link2Off size={16}/> Remover vínculo</button>
+      :<button className="btn-primary flex items-center gap-2 text-sm" disabled={enviando===v.owner_id} onClick={()=>aceitar(v)}><Link2 size={16}/> {v.status==='removed'?'Vincular de novo':'Aceitar vínculo'}</button>}
     </li>)}</ul>
    </section>
   </div>
@@ -58,7 +59,7 @@ function ConectarWhatsapp({w}:{w:Whatsapp}){
   <p className="text-sm mb-4"><span className="text-slate-400 text-xs uppercase tracking-wide block mb-1">Número conectado</span><b className="text-slate-800">{w.conectado}</b>{w.conectado_em&&<span className="text-slate-500"> desde {w.conectado_em}</span>}</p>
   <div className="flex flex-wrap gap-2">
    <a href={conversa} target="_blank" rel="noopener" className="btn-primary text-sm flex items-center gap-2"><MessageCircle size={16}/> Abrir a conversa</a>
-   <button className="btn-plain text-sm disabled:opacity-60" disabled={enviando} onClick={()=>{if(confirm('Desconectar o WhatsApp? As mensagens desse número deixam de lançar na sua conta.'))router.delete('/perfil/whatsapp',opcoes)}}>Desconectar</button>
+   <button className="btn-plain text-sm" disabled={enviando} onClick={async()=>{if(await confirmar('Desconectar o WhatsApp? As mensagens desse número deixam de lançar na sua conta.',{titulo:'Desconectar o WhatsApp',confirmar:'Desconectar',perigo:true}))router.delete('/perfil/whatsapp',opcoes)}}>Desconectar</button>
   </div>
  </section>;
  if(w.codigo){
@@ -69,12 +70,12 @@ function ConectarWhatsapp({w}:{w:Whatsapp}){
    <p className="text-xs text-slate-400 text-center mb-4">Vale até {ate}</p>
    <div className="flex flex-wrap gap-2">
     <a href={`${conversa}?text=${encodeURIComponent('vincular '+w.codigo)}`} target="_blank" rel="noopener" className="btn-primary text-sm flex items-center gap-2"><MessageCircle size={16}/> Enviar pelo WhatsApp</a>
-    <button className="btn-plain text-sm disabled:opacity-60" disabled={enviando} onClick={()=>router.post('/perfil/whatsapp/codigo',{},opcoes)}>Gerar outro código</button>
+    <button className="btn-plain text-sm" disabled={enviando} onClick={()=>router.post('/perfil/whatsapp/codigo',{},opcoes)}>Gerar outro código</button>
    </div>
   </section>;
  }
  return <section className="panel p-6">{titulo}
   <p className="text-sm text-slate-500 mb-4">Lance seus gastos mandando uma mensagem, como <b className="text-slate-700">mercado 45,90</b> ou <b className="text-slate-700">uber 23 no débito</b>. Para começar, conecte o seu número.</p>
-  <button className="btn-primary text-sm flex items-center gap-2 disabled:opacity-60" disabled={enviando} onClick={()=>router.post('/perfil/whatsapp/codigo',{},opcoes)}><MessageCircle size={16}/> Conectar meu WhatsApp</button>
+  <button className="btn-primary text-sm flex items-center gap-2" disabled={enviando} onClick={()=>router.post('/perfil/whatsapp/codigo',{},opcoes)}><MessageCircle size={16}/> Conectar meu WhatsApp</button>
  </section>;
 }
