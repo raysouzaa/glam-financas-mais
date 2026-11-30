@@ -36,18 +36,18 @@ function Cartao({item, lado, mes, proximo, filtro}: {item: Item; lado: 'recebo' 
   const total = item.aberto + item.pago;
   const quitado = item.aberto === 0;
   return (
-    <li className="panel p-4 sm:p-5">
+    <li className="panel min-w-0 p-4 sm:p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold ${lado === 'recebo' ? 'bg-brand-50 text-brand-700' : 'bg-amber-50 text-amber-700'}`}>
             {item.nome.trim().charAt(0).toUpperCase()}
           </span>
           <div className="min-w-0">
-            <p className="truncate font-semibold text-slate-900">{lado === 'recebo' ? item.nome : `Você deve a ${item.nome}`}</p>
+            <p className="line-clamp-2 break-words font-semibold text-slate-900">{lado === 'recebo' ? item.nome : `Você deve a ${item.nome}`}</p>
             <p className="text-xs text-slate-500">{item.lancamentos} {item.lancamentos === 1 ? 'lançamento' : 'lançamentos'}</p>
           </div>
         </div>
-        <div className="text-right">
+        <div className="shrink-0 text-right">
           <p className={`text-lg font-bold tabular-nums ${quitado ? 'text-emerald-700' : lado === 'recebo' ? 'text-slate-900' : 'text-rose-600'}`}>{quitado ? 'Quitado' : money(item.aberto)}</p>
           {!quitado && <p className="text-xs text-slate-500">em aberto</p>}
         </div>
@@ -82,13 +82,13 @@ function Secao({titulo, descricao, icone, itens, lado, dividas}: {titulo: string
   return (
     <section className="mb-8">
       <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 items-center gap-2">
           {icone}
           <div><h2 className="font-bold text-slate-900">{titulo}</h2><p className="text-sm text-slate-500">{descricao}</p></div>
         </div>
         <p className="text-sm text-slate-500">Em aberto: <b className={`tabular-nums ${lado === 'recebo' ? 'text-slate-900' : 'text-rose-600'}`}>{money(aberto)}</b></p>
       </div>
-      <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
         {itens.map(i => <Cartao key={i.id} item={i} lado={lado} mes={dividas.mes} proximo={dividas.proximo} filtro={dividas.filtro}/>)}
       </ul>
     </section>
@@ -113,8 +113,8 @@ export function DividasPorPessoa({dividas}: {dividas: Dividas}) {
   return <>
     <FiltroMes filtro={dividas.filtro}/>
     <Secao titulo="Quem te deve" descricao="Despesas que você lançou para outras pessoas" lado="recebo" itens={dividas.quemMeDeve} dividas={dividas}
-      icone={<span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-700"><ArrowDownLeft size={18}/></span>}/>
+      icone={<span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700"><ArrowDownLeft size={18}/></span>}/>
     <Secao titulo="O que você deve" descricao="Despesas que outras pessoas lançaram para você" lado="pago" itens={dividas.oQueDevo} dividas={dividas}
-      icone={<span className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-700"><ArrowUpRight size={18}/></span>}/>
+      icone={<span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700"><ArrowUpRight size={18}/></span>}/>
   </>;
 }
