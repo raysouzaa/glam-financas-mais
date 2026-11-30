@@ -1,6 +1,6 @@
 import React from 'react';
 import {router, useForm, usePage} from '@inertiajs/react';
-import {AlertTriangle, Check, CreditCard, FileSpreadsheet, Undo2, Upload, X} from 'lucide-react';
+import {AlertCircle, AlertTriangle, Check, CreditCard, FileSpreadsheet, Undo2, Upload, X} from 'lucide-react';
 import {Shell, money, Empty} from '../Components/Shell';
 import {Select} from '../Components/Select';
 
@@ -19,7 +19,7 @@ const STATUS: Record<string, [string, string]> = {
 };
 
 function Field({label, children, error}: {label: string; children: React.ReactNode; error?: string}) {
-  return <div className="block text-sm"><span className="block mb-1 font-semibold text-slate-600">{label}</span>{children}{error && <span className="error-msg">{error}</span>}</div>;
+  return <div className="block text-sm"><span className="block mb-1 font-semibold text-slate-600">{label}</span>{children}{error && <span className="error-msg"><AlertCircle size={14} className="shrink-0"/>{error}</span>}</div>;
 }
 
 function Stat({label, value, hint, tone = 'bg-slate-50'}: {label: string; value: React.ReactNode; hint?: React.ReactNode; tone?: string}) {
@@ -43,7 +43,7 @@ function UploadBox() {
       <p className="text-xs text-slate-500 mt-1">Arquivo .xlsx com a aba “Lançamentos” (Pessoa, Descrição, Valor Total, Parcelas e Mês Início). Nada é gravado antes da confirmação.</p>
       <input ref={input} type="file" accept=".xlsx" className="hidden" onChange={e => send(e.target.files?.[0])}/>
     </div>
-    {f.errors.file && <p className="text-red-600 text-sm mt-3">{f.errors.file}</p>}
+    {f.errors.file && <p className="error-msg mt-3 text-sm"><AlertCircle size={14} className="shrink-0"/>{f.errors.file}</p>}
   </div>;
 }
 
@@ -133,7 +133,7 @@ function Preview({p, cards, categories, defaults}: any) {
         </Field>
         <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-3">
           <p className="text-xs text-slate-500">Cada compra nova vira uma despesa no cartão, já dividida nas parcelas a partir do mês de início.</p>
-          {errors?.file && <p className="text-red-600 text-sm">{errors.file}</p>}
+          {errors?.file && <p className="error-msg mt-0 text-sm"><AlertCircle size={14} className="shrink-0"/>{errors.file}</p>}
           <button type="submit" className="btn-primary flex items-center gap-2 disabled:opacity-50" disabled={f.processing || !p.counts.new}>
             <Check size={18}/> {p.counts.new ? `Importar ${p.counts.new} compra(s)` : 'Nada novo para importar'}
           </button>

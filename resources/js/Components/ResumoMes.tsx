@@ -1,7 +1,7 @@
 import React from 'react';
 import axios from 'axios';
 import {router} from '@inertiajs/react';
-import {Loader2, X} from 'lucide-react';
+import {AlertCircle, Loader2, X} from 'lucide-react';
 import {money} from './Shell';
 
 type Grupo = {name: string; total: number; qtd: number};
@@ -57,7 +57,7 @@ export function ResumoMes({month, onClose}: {month: string; onClose: () => void}
         </div>
 
         <div className="overflow-auto p-5">
-          {erro && <p className="text-sm text-red-600">Não consegui carregar o resumo deste mês. Tente de novo.</p>}
+          {erro && <p className="error-msg mt-0 text-sm"><AlertCircle size={14} className="shrink-0"/>Não consegui carregar o resumo deste mês. Tente de novo.</p>}
           {!dados && !erro && <p className="flex items-center gap-2 text-sm text-slate-500"><Loader2 size={16} className="animate-spin"/> Carregando…</p>}
           {dados && <>
             <div className="grid grid-cols-3 gap-3 mb-5">

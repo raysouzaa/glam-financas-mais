@@ -144,7 +144,7 @@ export function FormLancamento({f, people, categories, cards, accounts}: {f: any
 
   return <>
     <Campo className="sm:col-span-2" label={income ? 'Descrição da receita' : 'Descrição da despesa'} error={f.errors.description}>
-      <input className="field" placeholder={income ? 'Ex.: Salário' : 'Ex.: Mercado do mês'} required value={d.description} onChange={e => f.setData('description', e.target.value)}/>
+      <input className="field" placeholder={income ? 'Ex.: Salário' : 'Ex.: Mercado do mês'} required aria-invalid={!!f.errors.description || undefined} value={d.description} onChange={e => f.setData('description', e.target.value)}/>
     </Campo>
     <Campo label={income ? 'Quem recebe' : 'De quem é a despesa'} error={f.errors.person_id}>
       {select({rotulo: income ? 'Quem recebe' : 'De quem é a despesa', erro: f.errors.person_id, value: d.person_id || '', onChange: (e: any) => f.setData('person_id', e.target.value || null)}, people.map((p: any) => [p.id, p.name]), 'Eu (lançamento meu)')}

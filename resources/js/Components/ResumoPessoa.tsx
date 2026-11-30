@@ -2,7 +2,7 @@ import React from 'react';
 import axios from 'axios';
 import {router} from '@inertiajs/react';
 import {Bar} from 'react-chartjs-2';
-import {Loader2, X} from 'lucide-react';
+import {AlertCircle, Loader2, X} from 'lucide-react';
 import {money} from './Shell';
 
 type Item = {id: number; description: string; amount_cents: number; paid: boolean; number: number; installments_count: number; recurring: boolean; categoria: string; pagamento: string; dono: string | null};
@@ -51,7 +51,7 @@ export function ResumoPessoa({chave, month: mesInicial, onClose}: {chave: string
         </div>
 
         <div className="overflow-auto p-5">
-          {erro && <p className="text-sm text-red-600">Não consegui carregar as despesas desta pessoa. Tente de novo.</p>}
+          {erro && <p className="error-msg mt-0 text-sm"><AlertCircle size={14} className="shrink-0"/>Não consegui carregar as despesas desta pessoa. Tente de novo.</p>}
           {!dados && !erro && <p className="flex items-center gap-2 text-sm text-slate-500"><Loader2 size={16} className="animate-spin"/> Carregando…</p>}
           {dados && <>
             <section className="mb-6">
