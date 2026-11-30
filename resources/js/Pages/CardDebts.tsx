@@ -78,39 +78,39 @@ function Preview({p, cards, categories, defaults}: any) {
       <div className="grid xl:grid-cols-2 gap-5 mt-5">
         <div>
           <h3 className="font-bold mb-2">Por pessoa</h3>
-          <div className="overflow-x-auto border rounded-xl"><table className="w-full text-sm text-left">
-            <thead className="bg-slate-50 text-slate-500"><tr>{['Pessoa', 'Compras', 'Total na planilha', 'Novo'].map(h => <th key={h} className="px-4 py-2.5 font-semibold">{h}</th>)}</tr></thead>
-            <tbody className="divide-y">{p.by_person.map((x: any) => <tr key={x.person}><td className="px-4 py-2.5 font-semibold">{x.person}</td><td className="px-4 py-2.5">{x.rows}</td><td className="px-4 py-2.5">{money(x.total_cents)}</td><td className="px-4 py-2.5 text-emerald-700 font-semibold">{money(x.new_cents)}</td></tr>)}</tbody>
+          <div className="overflow-x-auto border rounded-xl"><table className="table">
+            <thead><tr>{['Pessoa', 'Compras', 'Total na planilha', 'Novo'].map(h => <th key={h} className="font-semibold">{h}</th>)}</tr></thead>
+            <tbody className="divide-y">{p.by_person.map((x: any) => <tr key={x.person}><td className="font-semibold">{x.person}</td><td>{x.rows}</td><td>{money(x.total_cents)}</td><td className="text-emerald-700 font-semibold">{money(x.new_cents)}</td></tr>)}</tbody>
           </table></div>
         </div>
         <div>
           <h3 className="font-bold mb-2">Parcelas por mês <span className="text-xs font-normal text-slate-500">(confira com o “Resumo” da planilha)</span></h3>
-          <div className="overflow-x-auto border rounded-xl max-h-80 overflow-y-auto"><table className="w-full text-sm text-left">
-            <thead className="bg-slate-50 text-slate-500 sticky top-0"><tr><th className="px-4 py-2.5 font-semibold">Mês</th>{people.map(n => <th key={n} className="px-4 py-2.5 font-semibold">{n}</th>)}<th className="px-4 py-2.5 font-semibold">Total</th></tr></thead>
-            <tbody className="divide-y">{p.by_month.map((m: any) => <tr key={m.month}><td className="px-4 py-2 capitalize">{mes(m.month)}</td>{people.map(n => <td key={n} className="px-4 py-2">{m.people[n] ? money(m.people[n]) : '—'}</td>)}<td className="px-4 py-2 font-semibold">{money(m.total_cents)}</td></tr>)}</tbody>
+          <div className="overflow-x-auto border rounded-xl max-h-80 overflow-y-auto"><table className="table">
+            <thead className="sticky top-0 z-[1]"><tr><th className="font-semibold">Mês</th>{people.map(n => <th key={n} className="font-semibold">{n}</th>)}<th className="font-semibold">Total</th></tr></thead>
+            <tbody className="divide-y">{p.by_month.map((m: any) => <tr key={m.month}><td className="capitalize">{mes(m.month)}</td>{people.map(n => <td key={n}>{m.people[n] ? money(m.people[n]) : '—'}</td>)}<td className="font-semibold">{money(m.total_cents)}</td></tr>)}</tbody>
           </table></div>
         </div>
       </div>
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
         <h3 className="font-bold">Compras</h3>
-        {p.counts.new > 0 && p.counts.new < p.rows.length && <div className="flex gap-1 text-sm bg-slate-100 rounded-xl p-1">
+        {p.counts.new > 0 && p.counts.new < p.rows.length && <div className="seg grid-cols-2" role="radiogroup" aria-label="Quais compras mostrar">
           {([['new', `Só as novas (${p.counts.new})`], ['all', `Todas (${p.rows.length})`]] as const).map(([k, l]) =>
-            <button key={k} type="button" onClick={() => setFiltro(k)} className={`px-3 py-1.5 rounded-lg ${filtro === k ? 'bg-white shadow-sm font-semibold' : 'text-slate-500'}`}>{l}</button>)}
+            <button key={k} type="button" role="radio" aria-checked={filtro === k} onClick={() => setFiltro(k)} className="seg-item px-3">{l}</button>)}
         </div>}
       </div>
-      <div className="mt-2 overflow-x-auto border rounded-xl max-h-[28rem] overflow-y-auto"><table className="w-full text-sm text-left">
-        <thead className="bg-slate-50 text-slate-500 sticky top-0"><tr>{['Linha', 'Pessoa', 'Descrição', 'Valor total', 'Parcelas', 'Meses', 'Situação'].map(h => <th key={h} className="px-3 py-2.5 font-semibold whitespace-nowrap">{h}</th>)}</tr></thead>
+      <div className="mt-2 overflow-x-auto border rounded-xl max-h-[28rem] overflow-y-auto"><table className="table">
+        <thead className="sticky top-0 z-[1]"><tr>{['Linha', 'Pessoa', 'Descrição', 'Valor total', 'Parcelas', 'Meses', 'Situação'].map(h => <th key={h} className="font-semibold whitespace-nowrap">{h}</th>)}</tr></thead>
         <tbody className="divide-y">{rows.map((r: any) => {
           const [label, tone] = STATUS[r.status];
           return <tr key={r.id} className={r.status === 'new' ? '' : 'text-slate-400'}>
-            <td className="px-3 py-2 text-xs">{r.line}</td>
-            <td className="px-3 py-2 font-semibold">{r.person}</td>
-            <td className="px-3 py-2">{r.description}</td>
-            <td className="px-3 py-2 whitespace-nowrap">{money(r.amount_cents)}</td>
-            <td className="px-3 py-2 whitespace-nowrap">{r.installments > 1 ? `${r.installments}x de ${money(r.monthly_cents)}` : 'À vista'}</td>
-            <td className="px-3 py-2 whitespace-nowrap capitalize">{r.installments > 1 ? `${mes(r.start_month)} → ${mes(r.end_month)}` : mes(r.start_month)}</td>
-            <td className="px-3 py-2"><span className={`text-xs rounded-full px-2.5 py-1 whitespace-nowrap ${tone}`}>{label}</span></td>
+            <td className="text-xs">{r.line}</td>
+            <td className="font-semibold">{r.person}</td>
+            <td>{r.description}</td>
+            <td className="whitespace-nowrap">{money(r.amount_cents)}</td>
+            <td className="whitespace-nowrap">{r.installments > 1 ? `${r.installments}x de ${money(r.monthly_cents)}` : 'À vista'}</td>
+            <td className="whitespace-nowrap capitalize">{r.installments > 1 ? `${mes(r.start_month)} → ${mes(r.end_month)}` : mes(r.start_month)}</td>
+            <td><span className={`text-xs rounded-full px-2.5 py-1 whitespace-nowrap ${tone}`}>{label}</span></td>
           </tr>;
         })}</tbody>
       </table></div>

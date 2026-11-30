@@ -49,11 +49,11 @@ export function ResumoMes({month, onClose}: {month: string; onClose: () => void}
   const receitas = dados?.items.filter(i => i.type === 'income') ?? [];
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/60 p-3 sm:p-6 flex items-center justify-center" onMouseDown={e => e.target === e.currentTarget && onClose()}>
-      <div className="bg-white rounded-2xl w-full max-w-3xl shadow-2xl max-h-[92vh] flex flex-col" role="dialog" aria-modal="true" aria-label={`Resumo de ${nomeDoMes(month)}`}>
+    <div className="modal-backdrop z-50" onMouseDown={e => e.target === e.currentTarget && onClose()}>
+      <div className="modal sm:max-w-3xl max-h-[92vh] flex flex-col" role="dialog" aria-modal="true" aria-label={`Resumo de ${nomeDoMes(month)}`}>
         <div className="flex items-center justify-between p-5 border-b">
           <h2 className="font-bold text-lg">{nomeDoMes(month)}</h2>
-          <button onClick={onClose} aria-label="Fechar"><X/></button>
+          <button onClick={onClose} aria-label="Fechar" className="flex h-11 w-11 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100"><X/></button>
         </div>
 
         <div className="overflow-auto p-5">

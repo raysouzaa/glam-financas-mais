@@ -5,7 +5,7 @@ import {abrirPreferenciasCookies} from '../Components/AvisoCookies';
 
 export default function Privacidade({legal, analytics}: {legal: Legal; analytics: boolean}) {
   const email = <a href={`mailto:${legal.email}`} className="font-semibold text-brand-700 underline">{legal.email}</a>;
-  const celula = 'border-b border-slate-200 px-3 py-2.5 text-left align-top';
+  const celula = 'text-left align-top';
   return (
     <Documento
       titulo="Política de Privacidade"
@@ -33,8 +33,8 @@ export default function Privacidade({legal, analytics}: {legal: Legal; analytics
 
       <Secao n={3} titulo="Para que usamos e com qual base legal">
         <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
-          <table className="w-full text-sm">
-            <thead className="bg-slate-50 text-slate-500"><tr><th className={celula}>Finalidade</th><th className={celula}>Base legal (LGPD, art. 7º)</th></tr></thead>
+          <table className="table">
+            <thead><tr><th className={celula}>Finalidade</th><th className={celula}>Base legal (LGPD, art. 7º)</th></tr></thead>
             <tbody>
               <tr><td className={celula}>Criar e manter sua conta, guardar seus lançamentos e mostrar os painéis</td><td className={celula}>Execução de contrato (inciso V)</td></tr>
               <tr><td className={celula}>Usar o CPF para identificar a conta, evitar contas duplicadas e permitir o compartilhamento com quem cadastrou você</td><td className={celula}>Execução de contrato (inciso V)</td></tr>
@@ -97,8 +97,8 @@ export default function Privacidade({legal, analytics}: {legal: Legal; analytics
       <Secao n={8} titulo="Cookies">
         <p>Cookies são pequenos arquivos guardados no seu navegador. Usamos dois tipos:</p>
         <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
-          <table className="w-full text-sm">
-            <thead className="bg-slate-50 text-slate-500"><tr><th className={celula}>Cookie</th><th className={celula}>Para quê</th><th className={celula}>Tipo</th></tr></thead>
+          <table className="table">
+            <thead><tr><th className={celula}>Cookie</th><th className={celula}>Para quê</th><th className={celula}>Tipo</th></tr></thead>
             <tbody>
               <tr><td className={celula}><code>financaplus_session</code>, <code>XSRF-TOKEN</code></td><td className={celula}>Manter você logado e proteger os formulários contra ataques</td><td className={celula}>Essencial</td></tr>
               <tr><td className={celula}><code>glam_cookies</code></td><td className={celula}>Lembrar a sua escolha sobre cookies</td><td className={celula}>Essencial</td></tr>
