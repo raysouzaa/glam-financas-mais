@@ -206,8 +206,8 @@ export function FormLancamento({f, people, categories, cards, accounts}: {f: any
     {resumo && <p className="sm:col-span-2 rounded-xl bg-brand-50 border border-brand-100 px-4 py-3 text-sm text-slate-700">{resumo}</p>}
 
     {passados > 0 && (
-      <label className="sm:col-span-2 flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-slate-200 px-4 py-3 text-sm text-slate-700">
-        <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-brand-600" checked={d.quitar_anteriores !== false} onChange={e => f.setData('quitar_anteriores', e.target.checked)}/>
+      <label className="sm:col-span-2 opcao">
+        <input type="checkbox" checked={d.quitar_anteriores !== false} onChange={e => f.setData('quitar_anteriores', e.target.checked)}/>
         <span>{rotuloQuitar}
           {d.quitar_anteriores !== false && rep !== 'mensal' && <span className="mt-1 block text-xs text-slate-500">{rep === 'parcelado' ? 'Com parcela paga' : `Depois de ${income ? 'recebido' : 'pago'}`}, o lançamento não pode mais ser editado nem excluído. Desmarque se ainda for ajustar.</span>}
         </span>

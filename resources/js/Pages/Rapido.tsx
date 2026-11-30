@@ -174,8 +174,8 @@ export default function Rapido({categories, people, cards}: {categories: Item[];
                     </select>
                   </label>
                 )}
-                <label className="col-span-2 flex items-center gap-2 text-sm text-slate-600">
-                  <input type="checkbox" className="h-4 w-4 rounded border-slate-300" checked={s.recorrente} onChange={e => set('recorrente', e.target.checked)}/>
+                <label className="col-span-2 opcao items-center">
+                  <input type="checkbox" checked={s.recorrente} onChange={e => set('recorrente', e.target.checked)}/>
                   Repete todo mês (assinatura ou conta fixa)
                 </label>
               </div>

@@ -65,7 +65,7 @@ export default function Register() {
       <FieldError message={errors.password_confirmation}/>
 
       <label className="mt-2 mb-4 flex items-start gap-3 text-sm text-slate-600">
-        <input type="checkbox" className="mt-0.5 h-4 w-4 shrink-0 accent-brand-700" checked={f.data.aceite_termos}
+        <input type="checkbox" checked={f.data.aceite_termos}
           onChange={e => { f.setData('aceite_termos', e.target.checked); if (local.aceite_termos) setLocal(({aceite_termos: _, ...rest}) => rest); }}/>
         <span>
           Li e aceito os <a href="/termos" target="_blank" rel="noopener" className="font-semibold text-brand-700 underline">Termos de Uso</a> e

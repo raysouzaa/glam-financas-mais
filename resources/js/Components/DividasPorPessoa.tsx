@@ -14,10 +14,10 @@ function verLancamentos(filtro: {pessoa?: string; dono?: string}) {
   router.get(window.location.pathname, {kind: 'transactions', periodo: 'todos', ...filtro});
 }
 
-/** Troca o mês da aba (?mes=AAAA-MM; sem nada = todos os meses), mantendo o resto da URL. */
+/** Troca o mês da aba (?mes=AAAA-MM, ou ?mes=todos; sem nada o servidor usa o mês atual), mantendo o resto da URL. */
 function irMes(mes: string | null) {
   const q = new URLSearchParams(window.location.search);
-  mes ? q.set('mes', mes) : q.delete('mes');
+  q.set('mes', mes || 'todos');
   router.get(window.location.pathname, Object.fromEntries(q), {preserveState: true, preserveScroll: true, replace: true});
 }
 

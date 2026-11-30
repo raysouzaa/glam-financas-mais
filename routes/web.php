@@ -32,6 +32,7 @@ Route::middleware('auth')->group(function(){
  // Visão anual: mês a mês e por categoria.
  Route::get('/anual',[FinanceController::class,'anual'])->name('annual');
  Route::get('/painel/mes',[FinanceController::class,'resumoMes'])->middleware('throttle:60,1')->name('dashboard.month');
+ Route::get('/painel/pessoa',[FinanceController::class,'resumoPessoa'])->middleware('throttle:60,1')->name('dashboard.person');
  // Lançamento rápido: escreve "mercado 45,90", confere e lança (base da integração com o WhatsApp).
  Route::get('/rapido',[LancamentoRapidoController::class,'page'])->name('rapido');
  Route::post('/rapido/interpretar',[LancamentoRapidoController::class,'interpretar'])->middleware('throttle:60,1')->name('rapido.interpretar');
