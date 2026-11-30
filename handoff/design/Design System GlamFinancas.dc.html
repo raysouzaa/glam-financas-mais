@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<style>
+body{margin:0;background:#f8fafc;color:#1e293b;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:#1e4fd8;text-decoration:none}a:hover{color:#0b1f3a;text-decoration:underline}
+*{box-sizing:border-box}
+input::placeholder,textarea::placeholder{color:#94a3b8}
+</style>
+</helmet>
+<div style="max-width:1240px;margin:0 auto;padding:48px 32px 120px;display:flex;flex-direction:column;gap:64px">
+
+<header style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px;padding-bottom:32px;border-bottom:1px solid #e2e8f0">
+  <div style="display:flex;flex-direction:column;gap:14px">
+    <img src="public/brand/logo-horizontal.png" alt="GlamFinanças" style="height:40px;width:auto;align-self:flex-start">
+    <h1 style="margin:0;font-size:36px;line-height:1.1;font-weight:800;color:#0b1f3a;letter-spacing:-.02em">Design system</h1>
+    <p style="margin:0;max-width:620px;font-size:16px;line-height:1.55;color:#64748b;text-wrap:pretty">Componentes padronizados a partir do código atual (Tailwind + React). Mantém a identidade: azul #1E4FD8, marinho #0B1F3A, cantos de 12px e fundo slate. Substitui os controles nativos do navegador por versões próprias, com estados claros e alvos de toque de 44–48px.</p>
+  </div>
+  <nav style="display:flex;flex-wrap:wrap;gap:8px">
+    <a href="#fundamentos" style="padding:8px 14px;border-radius:999px;background:#fff;border:1px solid #e2e8f0;font-size:13px;font-weight:600;color:#475569">Fundamentos</a>
+    <a href="#campos" style="padding:8px 14px;border-radius:999px;background:#fff;border:1px solid #e2e8f0;font-size:13px;font-weight:600;color:#475569">Campos</a>
+    <a href="#selecao" style="padding:8px 14px;border-radius:999px;background:#fff;border:1px solid #e2e8f0;font-size:13px;font-weight:600;color:#475569">Seleção</a>
+    <a href="#acoes" style="padding:8px 14px;border-radius:999px;background:#fff;border:1px solid #e2e8f0;font-size:13px;font-weight:600;color:#475569">Ações e dados</a>
+    <a href="#mobile" style="padding:8px 14px;border-radius:999px;background:#fff;border:1px solid #e2e8f0;font-size:13px;font-weight:600;color:#475569">Mobile</a>
+    <a href="#aplicado" style="padding:8px 14px;border-radius:999px;background:#fff;border:1px solid #e2e8f0;font-size:13px;font-weight:600;color:#475569">Tela aplicada</a>
+    <a href="#rapido" style="padding:8px 14px;border-radius:999px;background:#fff;border:1px solid #e2e8f0;font-size:13px;font-weight:600;color:#475569">Lançamento rápido</a>
+  </nav>
+</header>
+
+<section id="fundamentos" style="display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;flex-direction:column;gap:6px">
+    <span style="font-size:12px;font-weight:700;letter-spacing:.14em;color:#1e4fd8">01</span>
+    <h2 style="margin:0;font-size:26px;font-weight:800;color:#0f172a">Fundamentos</h2>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px">
+    <div style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 1px 2px rgba(15,23,42,.05);padding:24px;display:flex;flex-direction:column;gap:16px">
+      <h3 style="margin:0;font-size:15px;font-weight:700;color:#0f172a">Marca</h3>
+      <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px">
+        <div style="display:flex;flex-direction:column;gap:6px"><div style="height:56px;border-radius:12px;background:#eef3fb;border:1px solid #e2e8f0"></div><span style="font-size:12px;font-weight:600">brand-50</span><span style="font-size:11px;color:#64748b;font-family:ui-monospace,monospace">#EEF3FB</span></div>
+        <div style="display:flex;flex-direction:column;gap:6px"><div style="height:56px;border-radius:12px;background:#dce6fb"></div><span style="font-size:12px;font-weight:600">brand-100</span><span style="font-size:11px;color:#64748b;font-family:ui-monospace,monospace">#DCE6FB</span></div>
+        <div style="display:flex;flex-direction:column;gap:6px"><div style="height:56px;border-radius:12px;background:#5aa9ff"></div><span style="font-size:12px;font-weight:600">brand-500</span><span style="font-size:11px;color:#64748b;font-family:ui-monospace,monospace">#5AA9FF</span></div>
+        <div style="display:flex;flex-direction:column;gap:6px"><div style="height:56px;border-radius:12px;background:#1e4fd8"></div><span style="font-size:12px;font-weight:600">brand-700</span><span style="font-size:11px;color:#64748b;font-family:ui-monospace,monospace">#1E4FD8</span></div>
+        <div style="display:flex;flex-direction:column;gap:6px"><div style="height:56px;border-radius:12px;background:#0b1f3a"></div><span style="font-size:12px;font-weight:600">brand-900</span><span style="font-size:11px;color:#64748b;font-family:ui-monospace,monospace">#0B1F3A</span></div>
+      </div>
+      <h3 style="margin:8px 0 0;font-size:15px;font-weight:700;color:#0f172a">Neutros e status</h3>
+      <div style="display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px">
+        <div title="slate-50 #F8FAFC" style="height:40px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0"></div>
+        <div title="slate-100 #F1F5F9" style="height:40px;border-radius:10px;background:#f1f5f9"></div>
+        <div title="slate-200 #E2E8F0" style="height:40px;border-radius:10px;background:#e2e8f0"></div>
+        <div title="slate-400 #94A3B8" style="height:40px;border-radius:10px;background:#94a3b8"></div>
+        <div title="slate-500 #64748B" style="height:40px;border-radius:10px;background:#64748b"></div>
+        <div title="slate-600 #475569" style="height:40px;border-radius:10px;background:#475569"></div>
+        <div title="slate-800 #1E293B" style="height:40px;border-radius:10px;background:#1e293b"></div>
+        <div title="slate-900 #0F172A" style="height:40px;border-radius:10px;background:#0f172a"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+        <div style="display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:#ecfdf5;color:#047857;font-size:13px;font-weight:600"><span style="width:10px;height:10px;border-radius:50%;background:#059669"></span>Sucesso / receita</div>
+        <div style="display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:#fff1f2;color:#be123c;font-size:13px;font-weight:600"><span style="width:10px;height:10px;border-radius:50%;background:#e11d48"></span>Erro / despesa</div>
+        <div style="display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:#fffbeb;color:#92400e;font-size:13px;font-weight:600"><span style="width:10px;height:10px;border-radius:50%;background:#f59e0b"></span>Atenção</div>
+      </div>
+    </div>
+    <div style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 1px 2px rgba(15,23,42,.05);padding:24px;display:flex;flex-direction:column;gap:14px">
+      <h3 style="margin:0;font-size:15px;font-weight:700;color:#0f172a">Tipografia (fonte do sistema)</h3>
+      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:1px solid #f1f5f9;padding-bottom:10px"><span style="font-size:28px;font-weight:800;color:#0f172a;letter-spacing:-.01em">R$ 2.340,18</span><span style="font-size:11px;color:#94a3b8;font-family:ui-monospace,monospace">28/800 tabular</span></div>
+      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:1px solid #f1f5f9;padding-bottom:10px"><span style="font-size:24px;font-weight:700;color:#0f172a">Título da página</span><span style="font-size:11px;color:#94a3b8;font-family:ui-monospace,monospace">24/700</span></div>
+      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:1px solid #f1f5f9;padding-bottom:10px"><span style="font-size:16px;font-weight:700;color:#0f172a">Título de painel</span><span style="font-size:11px;color:#94a3b8;font-family:ui-monospace,monospace">16/700</span></div>
+      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:1px solid #f1f5f9;padding-bottom:10px"><span style="font-size:14px;font-weight:600;color:#475569">Rótulo de campo</span><span style="font-size:11px;color:#94a3b8;font-family:ui-monospace,monospace">14/600</span></div>
+      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:1px solid #f1f5f9;padding-bottom:10px"><span style="font-size:14px;color:#1e293b">Texto de corpo e valor digitado</span><span style="font-size:11px;color:#94a3b8;font-family:ui-monospace,monospace">14/400 · 16 no mobile</span></div>
+      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px"><span style="font-size:12px;color:#64748b">Nota de apoio e mensagem de erro</span><span style="font-size:11px;color:#94a3b8;font-family:ui-monospace,monospace">12/400</span></div>
+      <h3 style="margin:10px 0 0;font-size:15px;font-weight:700;color:#0f172a">Raio e espaçamento</h3>
+      <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end">
+        <div style="display:flex;flex-direction:column;gap:6px;align-items:center"><div style="width:44px;height:44px;border:2px solid #1e4fd8;border-radius:6px"></div><span style="font-size:11px;color:#64748b">6 · check</span></div>
+        <div style="display:flex;flex-direction:column;gap:6px;align-items:center"><div style="width:44px;height:44px;border:2px solid #1e4fd8;border-radius:12px"></div><span style="font-size:11px;color:#64748b">12 · campo</span></div>
+        <div style="display:flex;flex-direction:column;gap:6px;align-items:center"><div style="width:44px;height:44px;border:2px solid #1e4fd8;border-radius:16px"></div><span style="font-size:11px;color:#64748b">16 · painel</span></div>
+        <div style="display:flex;flex-direction:column;gap:6px;align-items:center"><div style="width:44px;height:44px;border:2px solid #1e4fd8;border-radius:24px 24px 4px 4px"></div><span style="font-size:11px;color:#64748b">24 · sheet</span></div>
+        <div style="flex:1;min-width:160px;display:flex;align-items:flex-end;gap:6px;padding-bottom:22px">
+          <div style="width:4px;height:4px;background:#5aa9ff"></div><div style="width:8px;height:8px;background:#5aa9ff"></div><div style="width:12px;height:12px;background:#5aa9ff"></div><div style="width:16px;height:16px;background:#5aa9ff"></div><div style="width:24px;height:24px;background:#5aa9ff"></div><div style="width:32px;height:32px;background:#5aa9ff"></div>
+          <span style="font-size:11px;color:#64748b;margin-left:6px">base 4px</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="campos" style="display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;flex-direction:column;gap:6px">
+    <span style="font-size:12px;font-weight:700;letter-spacing:.14em;color:#1e4fd8">02</span>
+    <h2 style="margin:0;font-size:26px;font-weight:800;color:#0f172a">Campos</h2>
+    <p style="margin:0;max-width:680px;font-size:14px;line-height:1.55;color:#64748b">Altura 44px no desktop e 48px no mobile, texto 16px no celular (evita o zoom automático do iOS). Foco com borda azul e anel de 3px. Erro sempre com ícone e texto, nunca só cor.</p>
+  </div>
+
+  <div style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 1px 2px rgba(15,23,42,.05);padding:28px;display:flex;flex-direction:column;gap:20px">
+    <h3 style="margin:0;font-size:16px;font-weight:700;color:#0f172a">Campo de texto</h3>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:24px 20px">
+      <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#94a3b8">Padrão</span><span style="font-size:14px;font-weight:600;color:#475569">Descrição</span><div style="height:44px;border:1px solid #e2e8f0;border-radius:12px;background:#fff;padding:0 12px;display:flex;align-items:center;font-size:14px;color:#94a3b8">Ex.: Mercado do mês</div></div>
+      <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#94a3b8">Hover</span><span style="font-size:14px;font-weight:600;color:#475569">Descrição</span><div style="height:44px;border:1px solid #94a3b8;border-radius:12px;background:#fff;padding:0 12px;display:flex;align-items:center;font-size:14px;color:#94a3b8">Ex.: Mercado do mês</div></div>
+      <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#94a3b8">Foco</span><span style="font-size:14px;font-weight:600;color:#475569">Descrição</span><div style="height:44px;border:1px solid #1e4fd8;box-shadow:0 0 0 3px #dce6fb;border-radius:12px;background:#fff;padding:0 12px;display:flex;align-items:center;font-size:14px;color:#1e293b">Mercado<span style="width:1px;height:18px;background:#1e4fd8;margin-left:1px"></span></div></div>
+      <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#94a3b8">Erro</span><span style="font-size:14px;font-weight:600;color:#475569">Descrição</span><div style="height:44px;border:1px solid #f87171;box-shadow:0 0 0 3px #fee2e2;border-radius:12px;background:#fff;padding:0 12px;display:flex;align-items:center;font-size:14px;color:#94a3b8">Ex.: Mercado do mês</div><span style="display:flex;align-items:center;gap:6px;font-size:12px;color:#dc2626"><span style="width:14px;height:14px;border-radius:50%;background:#dc2626;color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center">!</span>Informe a descrição</span></div>
+      <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#94a3b8">Desabilitado</span><span style="font-size:14px;font-weight:600;color:#94a3b8">Descrição</span><div style="height:44px;border:1px solid #e2e8f0;border-radius:12px;background:#f1f5f9;padding:0 12px;display:flex;align-items:center;font-size:14px;color:#94a3b8;cursor:not-allowed">Parcela paga</div></div>
+      <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#1e4fd8">Interativo</span><span style="font-size:14px;font-weight:600;color:#475569">Descrição</span><input placeholder="Clique e digite" style="height:44px;width:100%;border:1px solid #e2e8f0;border-radius:12px;background:#fff;padding:0 12px;font:inherit;font-size:14px;color:#1e293b;outline:none;transition:border-color .15s,box-shadow .15s" style-hover="border-color:#94a3b8" style-focus="border-color:#1e4fd8;box-shadow:0 0 0 3px #dce6fb"><span style="font-size:12px;color:#94a3b8">Nota de apoio opcional</span></div>
+    </div>
+    <div style="height:1px;background:#f1f5f9"></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:24px 20px">
+      <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#94a3b8">Dinheiro (máscara R$)</span><span style="font-size:14px;font-weight:600;color:#475569">Valor</span><div style="height:44px;border:1px solid #e2e8f0;border-radius:12px;background:#fff;display:flex;align-items:center;overflow:hidden"><span style="padding:0 10px 0 12px;font-size:14px;font-weight:600;color:#64748b;border-right:1px solid #f1f5f9;height:100%;display:flex;align-items:center;background:#f8fafc">R$</span><span style="flex:1;text-align:right;padding:0 12px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;color:#0f172a">1.234,56</span></div><span style="font-size:12px;color:#94a3b8">Números entram pela direita, alinhado à direita</span></div>
+      <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#94a3b8">Com ícone / busca</span><span style="font-size:14px;font-weight:600;color:#475569">Buscar lançamento</span><div style="height:44px;border:1px solid #e2e8f0;border-radius:12px;background:#fff;padding:0 12px;display:flex;align-items:center;gap:8px;font-size:14px;color:#94a3b8"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>Descrição, pessoa ou categoria</div></div>
+      <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#94a3b8">Número com passo</span><span style="font-size:14px;font-weight:600;color:#475569">Número de parcelas</span><div style="height:44px;border:1px solid #e2e8f0;border-radius:12px;background:#fff;display:flex;align-items:center;overflow:hidden"><button type="button" onClick="{{ parcMenos }}" style="width:44px;height:100%;border:0;background:#f8fafc;font-size:18px;color:#475569;cursor:pointer" style-hover="background:#f1f5f9">−</button><span style="flex:1;text-align:center;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums">{{ parcelas }}x</span><button type="button" onClick="{{ parcMais }}" style="width:44px;height:100%;border:0;background:#f8fafc;font-size:18px;color:#475569;cursor:pointer" style-hover="background:#f1f5f9">+</button></div><span style="font-size:12px;color:#94a3b8">Substitui as setinhas do input number</span></div>
+      <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#94a3b8">Área de texto</span><span style="font-size:14px;font-weight:600;color:#475569">Observações (opcional)</span><textarea rows="3" placeholder="Anote o que quiser lembrar" style="width:100%;min-height:88px;resize:vertical;border:1px solid #e2e8f0;border-radius:12px;background:#fff;padding:10px 12px;font:inherit;font-size:14px;line-height:1.5;color:#1e293b;outline:none" style-focus="border-color:#1e4fd8;box-shadow:0 0 0 3px #dce6fb"></textarea><span style="font-size:12px;color:#94a3b8;align-self:flex-end">0/200</span></div>
+    </div>
+  </div>
+
+  <div style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 1px 2px rgba(15,23,42,.05);padding:28px;display:flex;flex-direction:column;gap:20px">
+    <div style="display:flex;flex-direction:column;gap:4px">
+      <h3 style="margin:0;font-size:16px;font-weight:700;color:#0f172a">Select</h3>
+      <p style="margin:0;font-size:13px;color:#64748b;max-width:640px">Lista própria no desktop (com busca a partir de 8 opções). No celular, abre como bottom sheet (veja a seção Mobile).</p>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:24px 20px;align-items:start">
+      <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#94a3b8">Vazio</span><span style="font-size:14px;font-weight:600;color:#475569">Categoria</span><div style="height:44px;border:1px solid #e2e8f0;border-radius:12px;background:#fff;padding:0 12px;display:flex;align-items:center;justify-content:space-between;font-size:14px;color:#94a3b8">Selecione<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg></div></div>
+      <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#94a3b8">Preenchido</span><span style="font-size:14px;font-weight:600;color:#475569">Forma de pagamento</span><div style="height:44px;border:1px solid #e2e8f0;border-radius:12px;background:#fff;padding:0 12px;display:flex;align-items:center;justify-content:space-between;font-size:14px;color:#1e293b">Cartão de crédito<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg></div></div>
+      <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#94a3b8">Erro</span><span style="font-size:14px;font-weight:600;color:#475569">Cartão de crédito</span><div style="height:44px;border:1px solid #f87171;box-shadow:0 0 0 3px #fee2e2;border-radius:12px;background:#fff;padding:0 12px;display:flex;align-items:center;justify-content:space-between;font-size:14px;color:#94a3b8">Selecione<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg></div><span style="display:flex;align-items:center;gap:6px;font-size:12px;color:#dc2626"><span style="width:14px;height:14px;border-radius:50%;background:#dc2626;color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center">!</span>Escolha o cartão</span></div>
+      <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#94a3b8">Desabilitado</span><span style="font-size:14px;font-weight:600;color:#94a3b8">Conta</span><div style="height:44px;border:1px solid #e2e8f0;border-radius:12px;background:#f1f5f9;padding:0 12px;display:flex;align-items:center;justify-content:space-between;font-size:14px;color:#94a3b8;cursor:not-allowed">Não se aplica<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg></div></div>
+      <div style="display:flex;flex-direction:column;gap:6px;position:relative"><span style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#1e4fd8">Interativo</span><span style="font-size:14px;font-weight:600;color:#475569">Categoria</span>
+        <button type="button" onClick="{{ toggleSel }}" style="height:44px;width:100%;border:1px solid {{ selBorder }};box-shadow:{{ selRing }};border-radius:12px;background:#fff;padding:0 12px;display:flex;align-items:center;justify-content:space-between;font:inherit;font-size:14px;color:{{ selColor }};cursor:pointer;text-align:left">{{ selLabel }}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg></button>
+        <sc-if value="{{ selOpen }}" hint-placeholder-val="{{ false }}">
+          <div role="listbox" style="position:absolute;top:100%;left:0;right:0;margin-top:6px;z-index:5;background:#fff;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 12px 32px rgba(15,23,42,.14);padding:6px;display:flex;flex-direction:column;gap:2px">
+            <sc-for list="{{ selOpts }}" as="o" hint-placeholder-count="5">
+              <button type="button" onClick="{{ o.pick }}" style="height:40px;border:0;border-radius:10px;background:{{ o.bg }};padding:0 10px;display:flex;align-items:center;justify-content:space-between;font:inherit;font-size:14px;color:{{ o.color }};font-weight:{{ o.weight }};cursor:pointer;text-align:left" style-hover="background:#eef3fb">{{ o.label }}<sc-if value="{{ o.on }}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1e4fd8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></sc-if></button>
+            </sc-for>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="selecao" style="display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;flex-direction:column;gap:6px">
+    <span style="font-size:12px;font-weight:700;letter-spacing:.14em;color:#1e4fd8">03</span>
+    <h2 style="margin:0;font-size:26px;font-weight:800;color:#0f172a">Seleção</h2>
+    <p style="margin:0;max-width:680px;font-size:14px;line-height:1.55;color:#64748b">Checkbox, radio e switch em formato de cartão: a linha inteira é clicável (mín. 44px). Clique para testar.</p>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px">
+    <div style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 1px 2px rgba(15,23,42,.05);padding:24px;display:flex;flex-direction:column;gap:12px">
+      <h3 style="margin:0 0 4px;font-size:16px;font-weight:700;color:#0f172a">Checkbox</h3>
+      <sc-for list="{{ checks }}" as="c" hint-placeholder-count="3">
+        <button type="button" role="checkbox" aria-checked="{{ c.on }}" onClick="{{ c.toggle }}" style="display:flex;align-items:flex-start;gap:12px;min-height:44px;padding:12px 14px;border:1px solid {{ c.cardBorder }};border-radius:12px;background:{{ c.cardBg }};font:inherit;text-align:left;cursor:pointer;transition:background .15s,border-color .15s" style-hover="border-color:#5aa9ff">
+          <span style="flex-shrink:0;width:20px;height:20px;margin-top:1px;border:2px solid {{ c.border }};border-radius:6px;background:{{ c.bg }};display:flex;align-items:center;justify-content:center"><sc-if value="{{ c.on }}" hint-placeholder-val="{{ false }}"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 8.5 3 3 6-7"></path></svg></sc-if></span>
+          <span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:600;color:#1e293b">{{ c.label }}</span><span style="font-size:12px;color:#64748b">{{ c.desc }}</span></span>
+        </button>
+      </sc-for>
+      <div style="display:flex;flex-wrap:wrap;gap:16px;padding-top:8px;border-top:1px solid #f1f5f9">
+        <span style="display:flex;align-items:center;gap:8px;font-size:13px;color:#475569"><span style="width:20px;height:20px;border:2px solid #94a3b8;border-radius:6px;background:#fff"></span>Vazio</span>
+        <span style="display:flex;align-items:center;gap:8px;font-size:13px;color:#475569"><span style="width:20px;height:20px;border-radius:6px;background:#1e4fd8;display:flex;align-items:center;justify-content:center"><span style="width:10px;height:2.5px;background:#fff;border-radius:2px"></span></span>Parcial</span>
+        <span style="display:flex;align-items:center;gap:8px;font-size:13px;color:#475569"><span style="width:20px;height:20px;border:2px solid #1e4fd8;border-radius:6px;background:#fff;box-shadow:0 0 0 3px #dce6fb"></span>Foco</span>
+        <span style="display:flex;align-items:center;gap:8px;font-size:13px;color:#94a3b8"><span style="width:20px;height:20px;border:2px solid #cbd5e1;border-radius:6px;background:#f1f5f9"></span>Desabilitado</span>
+      </div>
+    </div>
+    <div style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 1px 2px rgba(15,23,42,.05);padding:24px;display:flex;flex-direction:column;gap:12px">
+      <h3 style="margin:0 0 4px;font-size:16px;font-weight:700;color:#0f172a">Radio</h3>
+      <sc-for list="{{ radios }}" as="r" hint-placeholder-count="3">
+        <button type="button" role="radio" aria-checked="{{ r.on }}" onClick="{{ r.pick }}" style="display:flex;align-items:center;gap:12px;min-height:48px;padding:12px 14px;border:1px solid {{ r.cardBorder }};border-radius:12px;background:{{ r.cardBg }};font:inherit;text-align:left;cursor:pointer" style-hover="border-color:#5aa9ff">
+          <span style="flex-shrink:0;width:20px;height:20px;border:2px solid {{ r.border }};border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center"><sc-if value="{{ r.on }}" hint-placeholder-val="{{ false }}"><span style="width:10px;height:10px;border-radius:50%;background:#1e4fd8"></span></sc-if></span>
+          <span style="font-size:14px;font-weight:600;color:#1e293b">{{ r.label }}</span>
+        </button>
+      </sc-for>
+      <h3 style="margin:12px 0 4px;font-size:16px;font-weight:700;color:#0f172a">Segmentos</h3>
+      <div role="radiogroup" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;background:#f1f5f9;border-radius:12px">
+        <sc-for list="{{ segItems }}" as="g" hint-placeholder-count="3">
+          <button type="button" onClick="{{ g.pick }}" style="height:38px;border:0;border-radius:9px;background:{{ g.bg }};box-shadow:{{ g.shadow }};font:inherit;font-size:14px;font-weight:600;color:{{ g.color }};cursor:pointer">{{ g.label }}</button>
+        </sc-for>
+      </div>
+    </div>
+    <div style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 1px 2px rgba(15,23,42,.05);padding:24px;display:flex;flex-direction:column;gap:12px">
+      <h3 style="margin:0 0 4px;font-size:16px;font-weight:700;color:#0f172a">Switch</h3>
+      <p style="margin:0;font-size:13px;color:#64748b">Para preferências que valem na hora, sem botão salvar.</p>
+      <sc-for list="{{ switches }}" as="w" hint-placeholder-count="2">
+        <button type="button" role="switch" aria-checked="{{ w.on }}" onClick="{{ w.toggle }}" style="display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;padding:12px 0;border:0;border-bottom:1px solid #f1f5f9;background:transparent;font:inherit;text-align:left;cursor:pointer">
+          <span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:600;color:#1e293b">{{ w.label }}</span><span style="font-size:12px;color:#64748b">{{ w.desc }}</span></span>
+          <span style="position:relative;flex-shrink:0;width:44px;height:24px;border-radius:999px;background:{{ w.track }};transition:background .2s"><span style="position:absolute;top:2px;left:{{ w.knob }};width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(15,23,42,.25);transition:left .2s"></span></span>
+        </button>
+      </sc-for>
+      <div style="display:flex;align-items:center;justify-content:space-between;min-height:56px;opacity:.5"><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:600;color:#1e293b">Sincronizar Google Sheets</span><span style="font-size:12px;color:#64748b">Desabilitado: conecte a planilha antes</span></span><span style="position:relative;width:44px;height:24px;border-radius:999px;background:#e2e8f0"><span style="position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff"></span></span></div>
+    </div>
+    <div style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 1px 2px rgba(15,23,42,.05);padding:24px;display:flex;flex-direction:column;gap:12px">
+      <h3 style="margin:0 0 4px;font-size:16px;font-weight:700;color:#0f172a">Date picker</h3>
+      <p style="margin:0;font-size:13px;color:#64748b">Igual em todos os navegadores (o input date muda de Chrome para Safari/Firefox). Mês e ano usam o mesmo painel em modo grade.</p>
+      <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:14px;font-weight:600;color:#475569">Data da compra</span><div style="height:44px;border:1px solid #1e4fd8;box-shadow:0 0 0 3px #dce6fb;border-radius:12px;background:#fff;padding:0 12px;display:flex;align-items:center;justify-content:space-between;font-size:14px;color:#1e293b;font-variant-numeric:tabular-nums">{{ dayLabel }}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1e4fd8" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg></div></div>
+      <div style="border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 12px 32px rgba(15,23,42,.10);padding:14px;display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;align-items:center;justify-content:space-between"><button type="button" style="width:32px;height:32px;border:0;border-radius:8px;background:#f1f5f9;color:#475569;cursor:pointer">‹</button><span style="font-size:14px;font-weight:700;color:#0f172a">Novembro 2026</span><button type="button" style="width:32px;height:32px;border:0;border-radius:8px;background:#f1f5f9;color:#475569;cursor:pointer">›</button></div>
+        <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;font-size:11px;font-weight:700;color:#94a3b8;text-align:center"><span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span></div>
+        <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px">
+          <sc-for list="{{ days }}" as="d" hint-placeholder-count="30">
+            <button type="button" onClick="{{ d.pick }}" style="height:34px;border:1px solid {{ d.border }};border-radius:9px;background:{{ d.bg }};color:{{ d.color }};font:inherit;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer" style-hover="outline:1px solid #5aa9ff">{{ d.n }}</button>
+          </sc-for>
+        </div>
+        <div style="display:flex;gap:8px;border-top:1px solid #f1f5f9;padding-top:10px"><button type="button" style="height:32px;padding:0 12px;border:1px solid #e2e8f0;border-radius:999px;background:#fff;font:inherit;font-size:12px;font-weight:600;color:#475569;cursor:pointer">Hoje</button><button type="button" style="height:32px;padding:0 12px;border:1px solid #e2e8f0;border-radius:999px;background:#fff;font:inherit;font-size:12px;font-weight:600;color:#475569;cursor:pointer">Ontem</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="acoes" style="display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;flex-direction:column;gap:6px">
+    <span style="font-size:12px;font-weight:700;letter-spacing:.14em;color:#1e4fd8">04</span>
+    <h2 style="margin:0;font-size:26px;font-weight:800;color:#0f172a">Ações e dados</h2>
+  </div>
+  <div style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 1px 2px rgba(15,23,42,.05);padding:28px;display:flex;flex-direction:column;gap:20px">
+    <h3 style="margin:0;font-size:16px;font-weight:700;color:#0f172a">Botões</h3>
+    <div style="display:grid;grid-template-columns:140px repeat(4,minmax(0,1fr));gap:14px 16px;align-items:center;overflow-x:auto">
+      <span></span><span style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#94a3b8">Padrão</span><span style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#94a3b8">Hover</span><span style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#94a3b8">Foco</span><span style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#94a3b8">Desabilitado</span>
+      <span style="font-size:13px;font-weight:600;color:#475569">Primário</span>
+      <button type="button" style="height:44px;padding:0 18px;border:0;border-radius:12px;background:#1e4fd8;color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer" style-hover="background:#0b1f3a">Salvar</button>
+      <button type="button" style="height:44px;padding:0 18px;border:0;border-radius:12px;background:#0b1f3a;color:#fff;font:inherit;font-size:14px;font-weight:600">Salvar</button>
+      <button type="button" style="height:44px;padding:0 18px;border:0;border-radius:12px;background:#1e4fd8;color:#fff;font:inherit;font-size:14px;font-weight:600;box-shadow:0 0 0 2px #fff,0 0 0 4px #5aa9ff">Salvar</button>
+      <button type="button" style="height:44px;padding:0 18px;border:0;border-radius:12px;background:#cbd5e1;color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:not-allowed">Salvar</button>
+      <span style="font-size:13px;font-weight:600;color:#475569">Secundário</span>
+      <button type="button" style="height:44px;padding:0 18px;border:0;border-radius:12px;background:#f1f5f9;color:#334155;font:inherit;font-size:14px;font-weight:600;cursor:pointer" style-hover="background:#e2e8f0">Cancelar</button>
+      <button type="button" style="height:44px;padding:0 18px;border:0;border-radius:12px;background:#e2e8f0;color:#334155;font:inherit;font-size:14px;font-weight:600">Cancelar</button>
+      <button type="button" style="height:44px;padding:0 18px;border:0;border-radius:12px;background:#f1f5f9;color:#334155;font:inherit;font-size:14px;font-weight:600;box-shadow:0 0 0 2px #fff,0 0 0 4px #5aa9ff">Cancelar</button>
+      <button type="button" style="height:44px;padding:0 18px;border:0;border-radius:12px;background:#f8fafc;color:#cbd5e1;font:inherit;font-size:14px;font-weight:600;cursor:not-allowed">Cancelar</button>
+      <span style="font-size:13px;font-weight:600;color:#475569">Contorno</span>
+      <button type="button" style="height:44px;padding:0 18px;border:1px solid #e2e8f0;border-radius:12px;background:#fff;color:#1e4fd8;font:inherit;font-size:14px;font-weight:600;cursor:pointer" style-hover="border-color:#5aa9ff;background:#eef3fb">Exportar</button>
+      <button type="button" style="height:44px;padding:0 18px;border:1px solid #5aa9ff;border-radius:12px;background:#eef3fb;color:#1e4fd8;font:inherit;font-size:14px;font-weight:600">Exportar</button>
+      <button type="button" style="height:44px;padding:0 18px;border:1px solid #e2e8f0;border-radius:12px;background:#fff;color:#1e4fd8;font:inherit;font-size:14px;font-weight:600;box-shadow:0 0 0 2px #fff,0 0 0 4px #5aa9ff">Exportar</button>
+      <button type="button" style="height:44px;padding:0 18px;border:1px solid #f1f5f9;border-radius:12px;background:#fff;color:#cbd5e1;font:inherit;font-size:14px;font-weight:600;cursor:not-allowed">Exportar</button>
+      <span style="font-size:13px;font-weight:600;color:#475569">Perigo</span>
+      <button type="button" style="height:44px;padding:0 18px;border:0;border-radius:12px;background:#fff1f2;color:#be123c;font:inherit;font-size:14px;font-weight:600;cursor:pointer" style-hover="background:#e11d48;color:#fff">Excluir</button>
+      <button type="button" style="height:44px;padding:0 18px;border:0;border-radius:12px;background:#e11d48;color:#fff;font:inherit;font-size:14px;font-weight:600">Excluir</button>
+      <button type="button" style="height:44px;padding:0 18px;border:0;border-radius:12px;background:#fff1f2;color:#be123c;font:inherit;font-size:14px;font-weight:600;box-shadow:0 0 0 2px #fff,0 0 0 4px #fda4af">Excluir</button>
+      <button type="button" style="height:44px;padding:0 18px;border:0;border-radius:12px;background:#f8fafc;color:#cbd5e1;font:inherit;font-size:14px;font-weight:600;cursor:not-allowed">Excluir</button>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px">
+    <div style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 1px 2px rgba(15,23,42,.05);padding:24px;display:flex;flex-direction:column;gap:18px">
+      <h3 style="margin:0;font-size:16px;font-weight:700;color:#0f172a">Tabs</h3>
+      <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#94a3b8">Sublinhado (desktop, troca de visão)</span>
+        <div role="tablist" style="display:flex;gap:24px;border-bottom:1px solid #e2e8f0;overflow-x:auto">
+          <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4">
+            <button type="button" role="tab" onClick="{{ t.pick }}" style="padding:12px 0;margin-bottom:-1px;border:0;border-bottom:2px solid {{ t.border }};background:transparent;font:inherit;font-size:14px;font-weight:600;color:{{ t.color }};white-space:nowrap;cursor:pointer" style-hover="color:#0f172a">{{ t.label }}</button>
+          </sc-for>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#94a3b8">Pílula (filtros)</span>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <sc-for list="{{ pills }}" as="p" hint-placeholder-count="3">
+            <button type="button" onClick="{{ p.pick }}" style="height:36px;padding:0 14px;border:1px solid {{ p.border }};border-radius:999px;background:{{ p.bg }};font:inherit;font-size:13px;font-weight:600;color:{{ p.color }};cursor:pointer">{{ p.label }}</button>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+    <div style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 1px 2px rgba(15,23,42,.05);padding:24px;display:flex;flex-direction:column;gap:14px;align-items:flex-start">
+      <h3 style="margin:0;font-size:16px;font-weight:700;color:#0f172a">Modal</h3>
+      <p style="margin:0;font-size:13px;line-height:1.55;color:#64748b">Centralizado no desktop, máx. 480px. No celular vira bottom sheet com alça e botões empilhados. Fecha com Esc, clique fora e X.</p>
+      <button type="button" onClick="{{ openModal }}" style="height:44px;padding:0 18px;border:0;border-radius:12px;background:#fff1f2;color:#be123c;font:inherit;font-size:14px;font-weight:600;cursor:pointer" style-hover="background:#e11d48;color:#fff">Excluir lançamento…</button>
+    </div>
+  </div>
+
+  <div style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 1px 2px rgba(15,23,42,.05);overflow:hidden">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:20px 24px;border-bottom:1px solid #f1f5f9">
+      <h3 style="margin:0;font-size:16px;font-weight:700;color:#0f172a">Tabela</h3>
+      <span style="font-size:12px;color:#64748b">Cabeçalho fixo, valores à direita, status com texto. No mobile vira lista (ver 05).</span>
+    </div>
+    <div style="overflow-x:auto">
+      <div style="min-width:720px">
+        <div style="display:grid;grid-template-columns:44px 80px minmax(0,2fr) minmax(0,1fr) 80px 110px 130px;gap:12px;align-items:center;padding:10px 24px;background:#f8fafc;border-bottom:1px solid #e2e8f0;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#64748b">
+          <span style="width:18px;height:18px;border:2px solid #94a3b8;border-radius:6px;background:#fff"></span><span>Data</span><span>Descrição</span><span>Categoria</span><span>Pessoa</span><span>Status</span><span style="text-align:right">Valor</span>
+        </div>
+        <sc-for list="{{ rows }}" as="r" hint-placeholder-count="4">
+          <div style="display:grid;grid-template-columns:44px 80px minmax(0,2fr) minmax(0,1fr) 80px 110px 130px;gap:12px;align-items:center;min-height:52px;padding:0 24px;border-bottom:1px solid #f1f5f9;font-size:14px;color:#334155" style-hover="background:#f8fafc">
+            <span style="width:18px;height:18px;border:2px solid #94a3b8;border-radius:6px;background:#fff"></span>
+            <span style="font-variant-numeric:tabular-nums;color:#64748b">{{ r.date }}</span>
+            <span style="font-weight:600;color:#0f172a">{{ r.desc }}</span>
+            <span>{{ r.cat }}</span>
+            <span>{{ r.who }}</span>
+            <span style="justify-self:start;padding:3px 10px;border-radius:999px;background:{{ r.sBg }};color:{{ r.sColor }};font-size:12px;font-weight:600">{{ r.status }}</span>
+            <span style="text-align:right;font-weight:700;font-variant-numeric:tabular-nums;color:{{ r.vColor }}">{{ r.value }}</span>
+          </div>
+        </sc-for>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 24px;font-size:13px;color:#64748b"><span>4 de 38 lançamentos</span><div style="display:flex;gap:6px"><button type="button" style="height:32px;padding:0 12px;border:1px solid #e2e8f0;border-radius:8px;background:#fff;font:inherit;font-size:13px;color:#475569;cursor:pointer">Anterior</button><button type="button" style="height:32px;padding:0 12px;border:1px solid #e2e8f0;border-radius:8px;background:#fff;font:inherit;font-size:13px;color:#475569;cursor:pointer">Próxima</button></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<sc-if value="{{ modal }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ closeModal }}" style="position:fixed;inset:0;z-index:50;background:rgba(11,31,58,.45);display:flex;align-items:center;justify-content:center;padding:16px">
+    <div role="dialog" style="width:100%;max-width:480px;background:#fff;border-radius:20px;box-shadow:0 24px 64px rgba(11,31,58,.3);display:flex;flex-direction:column">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:22px 24px 8px"><h3 style="margin:0;font-size:18px;font-weight:700;color:#0f172a">Excluir “Notebook 3/10”?</h3><button type="button" onClick="{{ closeModal }}" aria-label="Fechar" style="width:32px;height:32px;border:0;border-radius:8px;background:#f1f5f9;color:#475569;font-size:16px;cursor:pointer">✕</button></div>
+      <p style="margin:0;padding:0 24px 20px;font-size:14px;line-height:1.55;color:#475569">As 7 parcelas que ainda não foram pagas também serão excluídas. Parcelas pagas continuam no histórico.</p>
+      <div style="display:flex;justify-content:flex-end;gap:8px;padding:16px 24px;border-top:1px solid #f1f5f9"><button type="button" onClick="{{ closeModal }}" style="height:44px;padding:0 18px;border:0;border-radius:12px;background:#f1f5f9;color:#334155;font:inherit;font-size:14px;font-weight:600;cursor:pointer">Cancelar</button><button type="button" onClick="{{ closeModal }}" style="height:44px;padding:0 18px;border:0;border-radius:12px;background:#e11d48;color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer">Excluir</button></div>
+    </div>
+  </div>
+</sc-if>
+
+<section id="mobile" style="display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;flex-direction:column;gap:6px">
+    <span style="font-size:12px;font-weight:700;letter-spacing:.14em;color:#1e4fd8">05</span>
+    <h2 style="margin:0;font-size:26px;font-weight:800;color:#0f172a">Mobile com cara de app: 3 opções</h2>
+    <p style="margin:0;max-width:720px;font-size:14px;line-height:1.55;color:#64748b;text-wrap:pretty">Hoje o menu lateral vira uma tela cheia escondida atrás do hambúrguer. As opções abaixo não se excluem: a recomendação é <a href="#1b">1b</a> como navegação principal, <a href="#1a">1a</a> dentro das seções com subdivisões e <a href="#1c">1c</a> para o formulário de lançamento. Tudo é clicável.</p>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start">
+
+    <div id="1a" style="display:flex;flex-direction:column;gap:14px;width:360px">
+      <div style="display:flex;align-items:center;gap:10px"><span style="padding:3px 9px;border-radius:8px;background:#0b1f3a;color:#fff;font-size:12px;font-weight:800">1a</span><span style="font-size:15px;font-weight:700;color:#0f172a">Tabs no topo + bottom sheet</span></div>
+      <div style="position:relative;width:360px;height:740px;border:10px solid #0b1f3a;border-radius:44px;background:#f8fafc;overflow:hidden;display:flex;flex-direction:column">
+        <div style="height:34px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 24px;font-size:13px;font-weight:700;color:#0f172a;background:#fff"><span>9:41</span><span style="width:60px;height:6px;border-radius:3px;background:#0f172a"></span></div>
+        <div style="background:#fff;padding:8px 18px 0;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid #e2e8f0">
+          <div style="display:flex;align-items:center;justify-content:space-between"><span style="font-size:22px;font-weight:800;color:#0f172a">Lançamentos</span><span style="width:36px;height:36px;border-radius:50%;background:#dce6fb;color:#1e4fd8;font-weight:800;display:flex;align-items:center;justify-content:center">R</span></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;height:40px;padding:0 6px;border-radius:12px;background:#f1f5f9"><span style="width:32px;text-align:center;color:#475569">‹</span><span style="font-size:14px;font-weight:700;color:#0f172a">Novembro 2026</span><span style="width:32px;text-align:center;color:#475569">›</span></div>
+          <div role="tablist" style="display:flex;gap:22px;overflow-x:auto;scrollbar-width:none">
+            <sc-for list="{{ mTabs }}" as="t" hint-placeholder-count="5">
+              <button type="button" onClick="{{ t.pick }}" style="padding:10px 0 12px;border:0;border-bottom:2.5px solid {{ t.border }};background:transparent;font:inherit;font-size:15px;font-weight:700;color:{{ t.color }};white-space:nowrap;cursor:pointer">{{ t.label }}</button>
+            </sc-for>
+          </div>
+        </div>
+        <div style="flex:1;overflow:hidden;padding:14px 16px;display:flex;flex-direction:column;gap:12px">
+          <button type="button" onClick="{{ openSheet }}" style="height:48px;border:1px solid #e2e8f0;border-radius:12px;background:#fff;padding:0 14px;display:flex;align-items:center;justify-content:space-between;font:inherit;font-size:16px;color:#1e293b;cursor:pointer"><span><span style="color:#64748b">Categoria:</span> {{ cat }}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg></button>
+          <span style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#94a3b8">Hoje</span>
+          <div style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;display:flex;flex-direction:column">
+            <sc-for list="{{ rows }}" as="r" hint-placeholder-count="4">
+              <div style="display:flex;align-items:center;gap:12px;min-height:64px;padding:0 14px;border-bottom:1px solid #f1f5f9">
+                <span style="width:38px;height:38px;flex-shrink:0;border-radius:12px;background:#eef3fb;color:#1e4fd8;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center">{{ r.who }}</span>
+                <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.desc }}</span><span style="font-size:12px;color:#64748b">{{ r.cat }} · {{ r.date }}</span></span>
+                <span style="font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;color:{{ r.vColor }};white-space:nowrap">{{ r.value }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        <sc-if value="{{ sheet }}" hint-placeholder-val="{{ true }}">
+          <div onClick="{{ closeSheet }}" style="position:absolute;inset:0;background:rgba(11,31,58,.45)"></div>
+          <div style="position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:24px 24px 0 0;padding:10px 16px 22px;display:flex;flex-direction:column;gap:6px;box-shadow:0 -12px 32px rgba(11,31,58,.2)">
+            <span style="width:40px;height:5px;border-radius:3px;background:#cbd5e1;align-self:center;margin-bottom:8px"></span>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:0 4px 6px"><span style="font-size:18px;font-weight:800;color:#0f172a">Categoria</span><button type="button" onClick="{{ closeSheet }}" style="height:36px;padding:0 10px;border:0;background:transparent;font:inherit;font-size:15px;font-weight:600;color:#1e4fd8;cursor:pointer">Limpar</button></div>
+            <sc-for list="{{ sheetOpts }}" as="o" hint-placeholder-count="6">
+              <button type="button" onClick="{{ o.pick }}" style="min-height:52px;border:0;border-radius:12px;background:transparent;padding:0 12px;display:flex;align-items:center;justify-content:space-between;font:inherit;font-size:16px;font-weight:{{ o.weight }};color:{{ o.color }};cursor:pointer;text-align:left" style-active="background:#eef3fb">{{ o.label }}<sc-if value="{{ o.on }}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1e4fd8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></sc-if></button>
+            </sc-for>
+            <button type="button" onClick="{{ closeSheet }}" style="margin-top:8px;height:52px;border:0;border-radius:14px;background:#1e4fd8;color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer">Aplicar</button>
+          </div>
+        </sc-if>
+      </div>
+      <p style="margin:0;font-size:13px;line-height:1.5;color:#475569">Tabs roláveis para subdividir uma seção (Lançamentos, Cadastros). Todo select vira bottom sheet com opções de 52px, perto do polegar.</p>
+    </div>
+
+    <div id="1b" style="display:flex;flex-direction:column;gap:14px;width:360px">
+      <div style="display:flex;align-items:center;gap:10px"><span style="padding:3px 9px;border-radius:8px;background:#0b1f3a;color:#fff;font-size:12px;font-weight:800">1b</span><span style="font-size:15px;font-weight:700;color:#0f172a">Bottom navigation + botão Lançar</span><span style="padding:2px 8px;border-radius:999px;background:#ecfdf5;color:#047857;font-size:11px;font-weight:700">Recomendado</span></div>
+      <div style="position:relative;width:360px;height:740px;border:10px solid #0b1f3a;border-radius:44px;background:#f8fafc;overflow:hidden;display:flex;flex-direction:column">
+        <div style="height:34px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 24px;font-size:13px;font-weight:700;color:#fff;background:#0b1f3a"><span>9:41</span><span style="width:60px;height:6px;border-radius:3px;background:#fff"></span></div>
+        <div style="background:#0b1f3a;padding:10px 18px 64px;display:flex;flex-direction:column;gap:4px">
+          <div style="display:flex;align-items:center;justify-content:space-between"><span style="font-size:14px;color:#cbd5e1">Olá, Raiany</span><span style="width:36px;height:36px;border-radius:50%;background:#1e4fd8;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center">R</span></div>
+          <span style="font-size:13px;color:#94a3b8;margin-top:10px">Saldo de novembro</span>
+          <span style="font-size:32px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:-.01em">R$ 2.340,18</span>
+        </div>
+        <div style="margin:-48px 16px 0;background:#fff;border-radius:16px;box-shadow:0 8px 24px rgba(11,31,58,.12);display:grid;grid-template-columns:1fr 1fr">
+          <div style="padding:14px 16px;display:flex;flex-direction:column;gap:2px;border-right:1px solid #f1f5f9"><span style="font-size:12px;color:#64748b">Receitas</span><span style="font-size:17px;font-weight:800;color:#047857;font-variant-numeric:tabular-nums">R$ 5.200,00</span></div>
+          <div style="padding:14px 16px;display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:#64748b">Despesas</span><span style="font-size:17px;font-weight:800;color:#be123c;font-variant-numeric:tabular-nums">R$ 2.859,82</span></div>
+        </div>
+        <div style="flex:1;padding:20px 16px 0;display:flex;flex-direction:column;gap:10px;overflow:hidden">
+          <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:16px;font-weight:800;color:#0f172a">Próximas contas</span><span style="font-size:13px;font-weight:600;color:#1e4fd8">Ver todas</span></div>
+          <div style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;display:flex;flex-direction:column">
+            <div style="display:flex;align-items:center;gap:12px;min-height:60px;padding:0 14px;border-bottom:1px solid #f1f5f9"><span style="width:38px;height:38px;border-radius:12px;background:#fffbeb;color:#92400e;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center">05</span><span style="flex:1;display:flex;flex-direction:column"><span style="font-size:15px;font-weight:600;color:#0f172a">Fatura Nubank</span><span style="font-size:12px;color:#64748b">Vence em 5 dias</span></span><span style="font-size:14px;font-weight:700;font-variant-numeric:tabular-nums">R$ 1.412,30</span></div>
+            <div style="display:flex;align-items:center;gap:12px;min-height:60px;padding:0 14px;border-bottom:1px solid #f1f5f9"><span style="width:38px;height:38px;border-radius:12px;background:#eef3fb;color:#1e4fd8;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center">10</span><span style="flex:1;display:flex;flex-direction:column"><span style="font-size:15px;font-weight:600;color:#0f172a">Aluguel</span><span style="font-size:12px;color:#64748b">Todo mês</span></span><span style="font-size:14px;font-weight:700;font-variant-numeric:tabular-nums">R$ 1.800,00</span></div>
+            <div style="display:flex;align-items:center;gap:12px;min-height:60px;padding:0 14px"><span style="width:38px;height:38px;border-radius:12px;background:#eef3fb;color:#1e4fd8;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center">12</span><span style="flex:1;display:flex;flex-direction:column"><span style="font-size:15px;font-weight:600;color:#0f172a">Internet</span><span style="font-size:12px;color:#64748b">Assinatura</span></span><span style="font-size:14px;font-weight:700;font-variant-numeric:tabular-nums">R$ 119,90</span></div>
+          </div>
+        </div>
+        <div style="height:78px;flex-shrink:0;background:#fff;border-top:1px solid #e2e8f0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:start;padding:8px 4px 0">
+          <button type="button" onClick="{{ goNav0 }}" style="height:52px;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:inherit;font-size:11px;font-weight:700;color:{{ nav0 }};cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg>Início</button>
+          <button type="button" onClick="{{ goNav1 }}" style="height:52px;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:inherit;font-size:11px;font-weight:700;color:{{ nav1 }};cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg>Lançamentos</button>
+          <div style="display:flex;justify-content:center"><button type="button" aria-label="Lançar" style="width:56px;height:56px;margin-top:-26px;border:4px solid #fff;border-radius:50%;background:#1e4fd8;color:#fff;box-shadow:0 8px 20px rgba(30,79,216,.4);display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14M12 5v14"></path></svg></button></div>
+          <button type="button" onClick="{{ goNav3 }}" style="height:52px;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:inherit;font-size:11px;font-weight:700;color:{{ nav3 }};cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"></rect><path d="M2 10h20"></path></svg>Cartões</button>
+          <button type="button" onClick="{{ goNav4 }}" style="height:52px;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:inherit;font-size:11px;font-weight:700;color:{{ nav4 }};cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>Mais</button>
+        </div>
+      </div>
+      <p style="margin:0;font-size:13px;line-height:1.5;color:#475569">4 destinos fixos + Lançar no centro (o atalho que o app já tem). “Mais” abre uma lista com Pessoas, Categorias, Contas, Assinaturas e Perfil. Desktop continua com o menu lateral.</p>
+    </div>
+
+    <div id="1c" style="display:flex;flex-direction:column;gap:14px;width:360px">
+      <div style="display:flex;align-items:center;gap:10px"><span style="padding:3px 9px;border-radius:8px;background:#0b1f3a;color:#fff;font-size:12px;font-weight:800">1c</span><span style="font-size:15px;font-weight:700;color:#0f172a">Formulário em etapas</span></div>
+      <div style="position:relative;width:360px;height:740px;border:10px solid #0b1f3a;border-radius:44px;background:#fff;overflow:hidden;display:flex;flex-direction:column">
+        <div style="height:34px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 24px;font-size:13px;font-weight:700;color:#0f172a"><span>9:41</span><span style="width:60px;height:6px;border-radius:3px;background:#0f172a"></span></div>
+        <div style="display:flex;align-items:center;gap:8px;padding:6px 10px 10px">
+          <button type="button" onClick="{{ back }}" aria-label="Voltar" style="width:44px;height:44px;border:0;border-radius:12px;background:transparent;font-size:22px;color:#0f172a;cursor:pointer">‹</button>
+          <div style="flex:1;display:flex;flex-direction:column"><span style="font-size:17px;font-weight:800;color:#0f172a">Novo lançamento</span><span style="font-size:12px;color:#64748b">Etapa {{ stepNum }} de 3 · {{ stepTitle }}</span></div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 18px 18px"><span style="height:4px;border-radius:2px;background:#1e4fd8"></span><span style="height:4px;border-radius:2px;background:{{ p1 }}"></span><span style="height:4px;border-radius:2px;background:{{ p2 }}"></span></div>
+        <div style="flex:1;overflow:hidden;padding:0 18px;display:flex;flex-direction:column;gap:18px">
+          <sc-if value="{{ step0 }}" hint-placeholder-val="{{ true }}">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:#f1f5f9;border-radius:12px">
+              <sc-for list="{{ mTypes }}" as="g" hint-placeholder-count="2"><button type="button" onClick="{{ g.pick }}" style="height:42px;border:0;border-radius:9px;background:{{ g.bg }};box-shadow:{{ g.shadow }};font:inherit;font-size:15px;font-weight:700;color:{{ g.color }};cursor:pointer">{{ g.label }}</button></sc-for>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:24px 0 12px"><span style="font-size:13px;color:#64748b">Valor</span><span style="font-size:44px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:{{ typeColor }}">R$ 45,90</span><span style="width:120px;height:2px;background:#1e4fd8;border-radius:1px"></span></div>
+            <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:14px;font-weight:600;color:#475569">Descrição</span><div style="height:48px;border:1px solid #e2e8f0;border-radius:12px;padding:0 14px;display:flex;align-items:center;font-size:16px;color:#1e293b">Mercado do mês</div></div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px"><span style="height:34px;padding:0 12px;border-radius:999px;background:#eef3fb;color:#1e4fd8;font-size:13px;font-weight:600;display:flex;align-items:center">Mercado</span><span style="height:34px;padding:0 12px;border-radius:999px;background:#f1f5f9;color:#475569;font-size:13px;font-weight:600;display:flex;align-items:center">Uber</span><span style="height:34px;padding:0 12px;border-radius:999px;background:#f1f5f9;color:#475569;font-size:13px;font-weight:600;display:flex;align-items:center">Farmácia</span></div>
+          </sc-if>
+          <sc-if value="{{ step1 }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:14px;font-weight:600;color:#475569">Categoria</span><div style="height:48px;border:1px solid #e2e8f0;border-radius:12px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;font-size:16px;color:#1e293b">{{ cat }}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg></div></div>
+            <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:14px;font-weight:600;color:#475569">De quem é a despesa</span><div style="height:48px;border:1px solid #e2e8f0;border-radius:12px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;font-size:16px;color:#1e293b">Eu (lançamento meu)<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg></div></div>
+            <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:14px;font-weight:600;color:#475569">Repetição</span>
+              <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;background:#f1f5f9;border-radius:12px"><sc-for list="{{ segItems }}" as="g" hint-placeholder-count="3"><button type="button" onClick="{{ g.pick }}" style="height:42px;border:0;border-radius:9px;background:{{ g.bg }};box-shadow:{{ g.shadow }};font:inherit;font-size:14px;font-weight:600;color:{{ g.color }};cursor:pointer">{{ g.label }}</button></sc-for></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:14px;font-weight:600;color:#475569">Data da compra</span><div style="height:48px;border:1px solid #e2e8f0;border-radius:12px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;font-size:16px;color:#1e293b;font-variant-numeric:tabular-nums">{{ dayLabel }}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg></div></div>
+          </sc-if>
+          <sc-if value="{{ step2 }}" hint-placeholder-val="{{ false }}">
+            <span style="font-size:14px;font-weight:600;color:#475569">Forma de pagamento</span>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-top:-10px">
+              <sc-for list="{{ radios }}" as="r" hint-placeholder-count="3">
+                <button type="button" onClick="{{ r.pick }}" style="display:flex;align-items:center;gap:12px;min-height:52px;padding:0 14px;border:1px solid {{ r.cardBorder }};border-radius:12px;background:{{ r.cardBg }};font:inherit;text-align:left;cursor:pointer"><span style="flex-shrink:0;width:22px;height:22px;border:2px solid {{ r.border }};border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center"><sc-if value="{{ r.on }}" hint-placeholder-val="{{ false }}"><span style="width:11px;height:11px;border-radius:50%;background:#1e4fd8"></span></sc-if></span><span style="font-size:16px;font-weight:600;color:#1e293b">{{ r.label }}</span></button>
+              </sc-for>
+            </div>
+            <div style="border-radius:12px;background:#eef3fb;border:1px solid #dce6fb;padding:12px 14px;font-size:14px;line-height:1.5;color:#334155">Entra em <b>novembro de 2026</b>.</div>
+          </sc-if>
+        </div>
+        <div style="padding:12px 18px 22px;border-top:1px solid #f1f5f9;background:#fff"><button type="button" onClick="{{ next }}" style="width:100%;height:52px;border:0;border-radius:14px;background:#1e4fd8;color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer" style-active="background:#0b1f3a">{{ stepCta }}</button></div>
+      </div>
+      <p style="margin:0;font-size:13px;line-height:1.5;color:#475569">O formulário de 12 campos dividido em 3 telas curtas, com valor em destaque e botão fixo no rodapé. Campos condicionais (cartão, conta, parcelas) aparecem só na etapa certa.</p>
+    </div>
+
+  </div>
+</section>
+
+<section id="aplicado" style="display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;flex-direction:column;gap:6px">
+    <span style="font-size:12px;font-weight:700;letter-spacing:.14em;color:#1e4fd8">06</span>
+    <h2 style="margin:0;font-size:26px;font-weight:800;color:#0f172a">Tela aplicada: novo lançamento (desktop)</h2>
+  </div>
+  <div style="overflow-x:auto;border-radius:20px;border:1px solid #e2e8f0;box-shadow:0 20px 48px rgba(11,31,58,.08)">
+    <div style="min-width:1040px;display:flex;background:#f8fafc">
+      <aside style="width:232px;flex-shrink:0;background:#fff;border-right:1px solid #e2e8f0;padding:24px 12px;display:flex;flex-direction:column;gap:20px">
+        <div style="padding:0 12px;display:flex;flex-direction:column;gap:4px"><img src="public/brand/logo-horizontal.png" alt="GlamFinanças" style="height:30px;width:auto;align-self:flex-start"><span style="font-size:10px;font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:#94a3b8">Organize seu dinheiro</span></div>
+        <nav style="display:flex;flex-direction:column;gap:2px">
+          <span style="padding:11px 14px;border-radius:12px;font-size:14px;font-weight:600;color:#64748b">Dashboard</span>
+          <span style="padding:11px 14px;border-radius:12px;font-size:14px;font-weight:600;color:#64748b">Visão anual</span>
+          <span style="padding:11px 14px;border-radius:12px;font-size:14px;font-weight:600;color:#64748b">Lançar rápido</span>
+          <span style="padding:11px 14px;border-radius:12px;font-size:14px;font-weight:600;color:#1e4fd8;background:#eef3fb">Lançamentos</span>
+          <span style="padding:11px 14px;border-radius:12px;font-size:14px;font-weight:600;color:#64748b">Assinaturas</span>
+          <span style="padding:11px 14px;border-radius:12px;font-size:14px;font-weight:600;color:#64748b">Pessoas</span>
+          <span style="padding:11px 14px;border-radius:12px;font-size:14px;font-weight:600;color:#64748b">Categorias</span>
+          <span style="padding:11px 14px;border-radius:12px;font-size:14px;font-weight:600;color:#64748b">Contas</span>
+          <span style="padding:11px 14px;border-radius:12px;font-size:14px;font-weight:600;color:#64748b">Cartões</span>
+        </nav>
+      </aside>
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column">
+        <div style="height:72px;background:#fff;border-bottom:1px solid #f1f5f9;padding:0 32px;display:flex;align-items:center;gap:12px">
+          <div style="flex:1;display:flex;flex-direction:column"><span style="font-size:22px;font-weight:700;color:#0f172a">Novo lançamento</span><span style="font-size:13px;color:#64748b">Lançamentos › Despesa</span></div>
+          <span style="width:36px;height:36px;border-radius:50%;background:#dce6fb;color:#1e4fd8;font-weight:700;display:flex;align-items:center;justify-content:center">R</span>
+        </div>
+        <div style="padding:32px;display:flex;justify-content:center">
+          <div style="width:100%;max-width:760px;background:#fff;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 1px 2px rgba(15,23,42,.05);display:flex;flex-direction:column">
+            <div style="padding:20px 28px 0">
+              <div role="tablist" style="display:flex;gap:24px;border-bottom:1px solid #e2e8f0"><span style="padding:12px 0;margin-bottom:-1px;border-bottom:2px solid #1e4fd8;font-size:14px;font-weight:700;color:#1e4fd8">Despesa</span><span style="padding:12px 0;font-size:14px;font-weight:600;color:#64748b">Receita</span></div>
+            </div>
+            <div style="padding:24px 28px;display:grid;grid-template-columns:1fr 1fr;gap:20px">
+              <div style="grid-column:span 2;display:flex;flex-direction:column;gap:6px"><span style="font-size:14px;font-weight:600;color:#475569">Descrição da despesa</span><input value="Notebook" style="height:44px;width:100%;border:1px solid #e2e8f0;border-radius:12px;padding:0 12px;font:inherit;font-size:14px;color:#1e293b;outline:none" style-focus="border-color:#1e4fd8;box-shadow:0 0 0 3px #dce6fb"></div>
+              <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:14px;font-weight:600;color:#475569">De quem é a despesa</span><div style="height:44px;border:1px solid #e2e8f0;border-radius:12px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;font-size:14px;color:#1e293b">Ana<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg></div></div>
+              <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:14px;font-weight:600;color:#475569">Categoria</span><div style="height:44px;border:1px solid #e2e8f0;border-radius:12px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;font-size:14px;color:#1e293b">Educação<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg></div></div>
+              <div style="grid-column:span 2;display:flex;flex-direction:column;gap:6px"><span style="font-size:14px;font-weight:600;color:#475569">Repetição</span><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;background:#f1f5f9;border-radius:12px"><span style="height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:#64748b">Uma vez</span><span style="height:38px;border-radius:9px;background:#fff;box-shadow:0 1px 3px rgba(15,23,42,.12);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:#0f172a">Parcelado</span><span style="height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:#64748b">Todo mês</span></div></div>
+              <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:14px;font-weight:600;color:#475569">Valor total da compra</span><div style="height:44px;border:1px solid #e2e8f0;border-radius:12px;display:flex;align-items:center;overflow:hidden"><span style="padding:0 10px 0 12px;height:100%;display:flex;align-items:center;background:#f8fafc;border-right:1px solid #f1f5f9;font-size:14px;font-weight:600;color:#64748b">R$</span><span style="flex:1;text-align:right;padding:0 12px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums">3.499,00</span></div></div>
+              <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:14px;font-weight:600;color:#475569">Número de parcelas</span><div style="height:44px;border:1px solid #e2e8f0;border-radius:12px;display:flex;align-items:center;overflow:hidden"><span style="width:44px;height:100%;display:flex;align-items:center;justify-content:center;background:#f8fafc;color:#475569">−</span><span style="flex:1;text-align:center;font-size:15px;font-weight:600">10x</span><span style="width:44px;height:100%;display:flex;align-items:center;justify-content:center;background:#f8fafc;color:#475569">+</span></div></div>
+              <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:14px;font-weight:600;color:#475569">Forma de pagamento</span><div style="height:44px;border:1px solid #e2e8f0;border-radius:12px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;font-size:14px;color:#1e293b">Cartão de crédito<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg></div></div>
+              <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:14px;font-weight:600;color:#475569">Cartão de crédito</span><div style="height:44px;border:1px solid #f87171;box-shadow:0 0 0 3px #fee2e2;border-radius:12px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;font-size:14px;color:#94a3b8">Selecione<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg></div><span style="display:flex;align-items:center;gap:6px;font-size:12px;color:#dc2626"><span style="width:14px;height:14px;border-radius:50%;background:#dc2626;color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center">!</span>Escolha o cartão</span></div>
+              <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:14px;font-weight:600;color:#475569">Data da compra</span><div style="height:44px;border:1px solid #e2e8f0;border-radius:12px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;font-size:14px;color:#1e293b;font-variant-numeric:tabular-nums">25/09/2026<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg></div></div>
+              <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:14px;font-weight:600;color:#475569">Fatura da 1ª parcela</span><div style="height:44px;border:1px solid #e2e8f0;border-radius:12px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;font-size:14px;color:#1e293b">Outubro 2026<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg></div></div>
+              <p style="grid-column:span 2;margin:0;border-radius:12px;background:#eef3fb;border:1px solid #dce6fb;padding:12px 16px;font-size:14px;color:#334155">10x de R$ 349,90 = <b>R$ 3.499,00</b>, de outubro de 2026 a julho de 2027</p>
+              <div style="grid-column:span 2;display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border:1px solid #5aa9ff;border-radius:12px;background:#eef3fb"><span style="flex-shrink:0;width:20px;height:20px;margin-top:1px;border-radius:6px;background:#1e4fd8;display:flex;align-items:center;justify-content:center"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 8.5 3 3 6-7"></path></svg></span><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:600;color:#1e293b">Marcar as 2 parcelas de meses anteriores como pagas</span><span style="font-size:12px;color:#64748b">Com parcela paga, o lançamento não pode mais ser editado nem excluído.</span></span></div>
+              <div style="grid-column:span 2;display:flex;flex-direction:column;gap:6px"><span style="font-size:14px;font-weight:600;color:#475569">Observações (opcional)</span><textarea rows="2" style="width:100%;resize:vertical;border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;font:inherit;font-size:14px;color:#1e293b;outline:none" style-focus="border-color:#1e4fd8;box-shadow:0 0 0 3px #dce6fb"></textarea></div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;padding:16px 28px;border-top:1px solid #f1f5f9"><span style="height:44px;padding:0 18px;border-radius:12px;background:#f1f5f9;color:#334155;font-size:14px;font-weight:600;display:flex;align-items:center">Cancelar</span><span style="height:44px;padding:0 18px;border-radius:12px;background:#1e4fd8;color:#fff;font-size:14px;font-weight:600;display:flex;align-items:center">Salvar lançamento</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:20px 24px;background:#0b1f3a;border-radius:16px;color:#fff">
+    <span style="flex:1;min-width:240px;font-size:14px;line-height:1.5;color:#cbd5e1">Pacote para desenvolvedor: classes Tailwind prontas para trocar no <span style="font-family:ui-monospace,monospace;color:#fff">resources/css/app.css</span> e guia de componentes React.</span>
+    <a href="handoff/README.md" style="height:40px;padding:0 16px;border-radius:12px;background:#fff;color:#0b1f3a;font-size:14px;font-weight:700;display:flex;align-items:center">README</a>
+    <a href="handoff/glam-ui.css" style="height:40px;padding:0 16px;border-radius:12px;background:#1e4fd8;color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center">glam-ui.css</a>
+  </div>
+</section>
+
+<section id="rapido" data-screen-label="Lançamento rápido" style="display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;flex-direction:column;gap:6px">
+    <span style="font-size:12px;font-weight:700;letter-spacing:.14em;color:#1e4fd8">07</span>
+    <h2 style="margin:0;font-size:26px;font-weight:800;color:#0f172a">Tela aplicada: lançamento rápido (mobile)</h2>
+    <p style="margin:0;max-width:720px;font-size:14px;line-height:1.55;color:#64748b;text-wrap:pretty">Mesmo fluxo do <span style="font-family:ui-monospace,monospace;color:#0f172a">Rapido.tsx</span>: escreve, confere, lança. Toque num exemplo ou digite no campo. Selects viram chips de toque, parcelas usam o stepper ± e campos que faltam ficam em âmbar (pendência, não erro).</p>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start">
+    <div id="2a" style="display:flex;flex-direction:column;gap:14px;width:360px">
+      <div style="display:flex;align-items:center;gap:10px"><span style="padding:3px 9px;border-radius:8px;background:#0b1f3a;color:#fff;font-size:12px;font-weight:800">2a</span><span style="font-size:15px;font-weight:700;color:#0f172a">Escrever e conferir</span></div>
+      <div style="position:relative;width:360px;height:740px;border:10px solid #0b1f3a;border-radius:44px;background:#f8fafc;overflow:hidden;display:flex;flex-direction:column">
+        <div style="height:34px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 24px;font-size:13px;font-weight:700;color:#0f172a"><span>9:41</span><span style="width:60px;height:6px;border-radius:3px;background:#0f172a"></span></div>
+        <div style="padding:8px 18px 12px;display:flex;flex-direction:column;gap:2px"><span style="font-size:22px;font-weight:800;color:#0f172a">Lançamento rápido</span><span style="font-size:13px;color:#64748b">Escreva do seu jeito e confira antes de lançar</span></div>
+        <div style="flex:1;overflow-y:auto;scrollbar-width:none;padding:0 16px 16px;display:flex;flex-direction:column;gap:14px">
+          <div style="position:relative;flex-shrink:0">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1e4fd8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;left:16px;top:18px"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"></path><path d="M19 3v4M17 5h4"></path></svg>
+            <input value="{{ qText }}" onChange="{{ onType }}" placeholder="Ex.: mercado 45,90 no débito" style="width:100%;height:56px;border:1px solid #e2e8f0;border-radius:16px;background:#fff;padding:0 44px 0 48px;font:inherit;font-size:17px;color:#0f172a;outline:none;box-shadow:0 1px 2px rgba(15,23,42,.06)" style-focus="border-color:#1e4fd8;box-shadow:0 0 0 3px #dce6fb">
+            <sc-if value="{{ qHas }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ clear }}" aria-label="Limpar" style="position:absolute;right:8px;top:8px;width:40px;height:40px;border:0;border-radius:10px;background:transparent;color:#94a3b8;font-size:20px;cursor:pointer">×</button></sc-if>
+          </div>
+          <sc-if value="{{ qEmpty }}" hint-placeholder-val="{{ true }}">
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <span style="font-size:13px;color:#64748b">Experimente:</span>
+              <div style="display:flex;flex-wrap:wrap;gap:8px">
+                <sc-for list="{{ examples }}" as="ex" hint-placeholder-count="5"><button type="button" onClick="{{ ex.pick }}" style="height:40px;padding:0 14px;border:1px solid #e2e8f0;border-radius:999px;background:#fff;font:inherit;font-size:14px;color:#475569;cursor:pointer" style-hover="border-color:#1e4fd8;color:#1e4fd8">{{ ex.label }}</button></sc-for>
+              </div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ qHas }}" hint-placeholder-val="{{ false }}">
+            <div style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:14px">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:#f1f5f9;border-radius:12px">
+                <sc-for list="{{ qTypes }}" as="g" hint-placeholder-count="2"><button type="button" onClick="{{ g.pick }}" style="height:40px;border:0;border-radius:9px;background:{{ g.bg }};box-shadow:{{ g.shadow }};font:inherit;font-size:15px;font-weight:700;color:{{ g.color }};cursor:pointer">{{ g.label }}</button></sc-for>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:600;color:#475569">Descrição</span><div style="height:48px;border:1px solid #e2e8f0;border-radius:12px;padding:0 14px;display:flex;align-items:center;font-size:16px;color:#1e293b">{{ qDesc }}</div></div>
+              <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px">
+                <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:600;color:#475569">{{ valorLabel }}</span><div style="height:48px;border:1px solid {{ valorBorder }};box-shadow:{{ valorRing }};border-radius:12px;display:flex;align-items:center;overflow:hidden"><span style="padding:0 8px 0 12px;height:100%;display:flex;align-items:center;background:#f8fafc;border-right:1px solid #f1f5f9;font-size:14px;font-weight:600;color:#64748b">R$</span><span style="flex:1;text-align:right;padding:0 12px;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;color:#0f172a">{{ qValor }}</span></div></div>
+                <sc-if value="{{ showParc }}" hint-placeholder-val="{{ true }}">
+                  <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:600;color:#475569">Parcelas</span><div style="height:48px;border:1px solid #e2e8f0;border-radius:12px;display:flex;align-items:center;overflow:hidden"><button type="button" onClick="{{ qParcMenos }}" aria-label="Menos" style="width:44px;height:100%;border:0;background:#f8fafc;font-size:18px;color:#475569;cursor:pointer">−</button><span style="flex:1;text-align:center;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums">{{ qParc }}x</span><button type="button" onClick="{{ qParcMais }}" aria-label="Mais" style="width:44px;height:100%;border:0;background:#f8fafc;font-size:18px;color:#475569;cursor:pointer">+</button></div></div>
+                </sc-if>
+              </div>
+              <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px">
+                <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:600;color:#475569">{{ catLabel }}</span><div style="height:48px;border:1px solid {{ catBorder }};box-shadow:{{ catRing }};border-radius:12px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:15px;color:{{ catColor }}"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ qCat }}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="m6 9 6 6 6-6"></path></svg></div></div>
+                <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:600;color:#475569">{{ whoLabel }}</span><div style="height:48px;border:1px solid #e2e8f0;border-radius:12px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;font-size:15px;color:#1e293b">Eu<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg></div></div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;font-weight:600;color:#475569">{{ payLabel }}</span>
+                <div style="display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px">
+                  <sc-for list="{{ pays }}" as="p" hint-placeholder-count="5"><button type="button" onClick="{{ p.pick }}" style="flex-shrink:0;height:40px;padding:0 14px;border:1px solid {{ p.border }};border-radius:999px;background:{{ p.bg }};font:inherit;font-size:14px;font-weight:600;color:{{ p.color }};cursor:pointer">{{ p.label }}</button></sc-for>
+                </div>
+              </div>
+              <sc-if value="{{ showCard }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;font-weight:600;color:#475569">Cartão</span>
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;border-radius:14px;box-shadow:{{ cardRing }}">
+                    <sc-for list="{{ qCards }}" as="c" hint-placeholder-count="2"><button type="button" onClick="{{ c.pick }}" style="min-height:52px;padding:0 12px;border:1px solid {{ c.border }};border-radius:12px;background:{{ c.bg }};font:inherit;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:1px;cursor:pointer"><span style="font-size:15px;font-weight:700;color:#0f172a">{{ c.label }}</span><span style="font-size:12px;color:#64748b">Fecha dia {{ c.close }}</span></button></sc-for>
+                  </div>
+                </div>
+              </sc-if>
+              <button type="button" onClick="{{ toggleRec }}" style="display:flex;align-items:center;gap:12px;padding:4px 0;border:0;background:transparent;font:inherit;text-align:left;cursor:pointer"><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600;color:#1e293b">Repete todo mês</span><span style="font-size:12px;color:#64748b">Assinatura ou conta fixa</span></span><span style="flex-shrink:0;position:relative;width:46px;height:26px;border-radius:13px;background:{{ recTrack }}"><span style="position:absolute;top:2px;left:{{ recKnob }};width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(15,23,42,.25)"></span></span></button>
+              <sc-if value="{{ hasPend }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:#fffbeb;border:1px solid #fde68a;font-size:13px;color:#92400e"><span style="flex-shrink:0;width:16px;height:16px;border-radius:50%;background:#d97706;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center">!</span>{{ pendMsg }}</div>
+              </sc-if>
+            </div>
+          </sc-if>
+          <sc-if value="{{ hasFeitos }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <span style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#94a3b8">Lançados agora</span>
+              <div style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;display:flex;flex-direction:column">
+                <sc-for list="{{ feitos }}" as="f" hint-placeholder-count="1"><div style="display:flex;align-items:center;gap:10px;min-height:52px;padding:0 14px;border-bottom:1px solid #f1f5f9"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#047857" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><circle cx="12" cy="12" r="9"></circle><path d="m8.5 12.5 2.5 2.5 4.5-5"></path></svg><span style="flex:1;min-width:0;font-size:15px;color:#0f172a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ f.desc }}</span><span style="font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;color:{{ f.color }}">{{ f.value }}</span></div></sc-for>
+              </div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ qEmpty }}" hint-placeholder-val="{{ true }}">
+            <div style="display:flex;gap:12px;padding:14px;border-radius:16px;background:#eef3fb;font-size:13px;line-height:1.5;color:#475569"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1e4fd8" stroke-width="2" stroke-linecap="round" style="flex-shrink:0;margin-top:1px"><rect x="6" y="2" width="12" height="20" rx="2"></rect><path d="M11 18h2"></path></svg><span><b style="color:#0b1f3a">Deixe na tela inicial do celular.</b> O atalho abre direto aqui.</span></div>
+          </sc-if>
+        </div>
+        <sc-if value="{{ qHas }}" hint-placeholder-val="{{ false }}">
+          <div style="flex-shrink:0;padding:10px 16px 12px;border-top:1px solid #e2e8f0;background:#fff;display:flex;flex-direction:column;gap:6px">
+            <button type="button" onClick="{{ lancar }}" style="width:100%;height:52px;border:0;border-radius:14px;background:{{ ctaBg }};color:{{ ctaColor }};font:inherit;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4z"></path><path d="M22 2 11 13"></path></svg>{{ ctaLabel }}</button>
+            <span style="text-align:center;font-size:12px;color:#64748b">{{ qNote }}</span>
+          </div>
+        </sc-if>
+        <div style="height:70px;flex-shrink:0;background:#fff;border-top:1px solid #e2e8f0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:start;padding:8px 4px 0">
+          <span style="height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;font-weight:700;color:#94a3b8"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg>Início</span>
+          <span style="height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;font-weight:700;color:#94a3b8"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg>Lançamentos</span>
+          <div style="display:flex;justify-content:center"><span style="width:56px;height:56px;margin-top:-26px;border:4px solid #fff;border-radius:50%;background:#0b1f3a;box-shadow:0 8px 20px rgba(11,31,58,.35);display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14M12 5v14"></path></svg></span></div>
+          <span style="height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;font-weight:700;color:#94a3b8"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"></rect><path d="M2 10h20"></path></svg>Cartões</span>
+          <span style="height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;font-weight:700;color:#94a3b8"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>Mais</span>
+        </div>
+      </div>
+    </div>
+    <div style="flex:1;min-width:260px;max-width:420px;display:flex;flex-direction:column;gap:14px;padding-top:40px">
+      <span style="font-size:15px;font-weight:700;color:#0f172a">O que muda em relação à tela atual</span>
+      <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.5;color:#475569">
+        <li>“Pago com” e “Cartão” saem do select nativo e viram chips/cartões de 40–52px: um toque em vez de abrir o seletor do sistema.</li>
+        <li>Parcelas usa o stepper ± (no lugar do input number com setinhas).</li>
+        <li>O botão Lançar fica fixo acima da bottom nav e sempre mostra o valor. Desabilitado = cinza, sem só baixar a opacidade.</li>
+        <li>Pendência (âmbar) é diferente de erro (vermelho): o campo não está errado, só falta escolher.</li>
+        <li>Enquanto o campo está vazio, exemplos e a dica de atalho ocupam a tela; com texto, a conferência toma o lugar.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;showSheet&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Mobile&quot;}}">
+class Component extends DCLogic {
+  state = { sel: null, selOpen: false, parcelas: 3, cbs: [true, false, false], radio: 'pix', sws: [true, false], seg: 'unica', day: 30, tab: 0, modal: false, mTab: 0, sheet: this.props.showSheet ?? true, cat: 'Mercado', nav: 0, step: 0, mType: 'expense' };
+  renderVals() {
+    const s = this.state, set = o => this.setState(o);
+    const cats = ['Mercado', 'Moradia', 'Transporte', 'Saúde', 'Lazer'];
+    const selOpts = cats.map(l => ({ label: l, on: s.sel === l, bg: s.sel === l ? '#eef3fb' : 'transparent', color: s.sel === l ? '#1e4fd8' : '#1e293b', weight: s.sel === l ? 600 : 400, pick: () => set({ sel: l, selOpen: false }) }));
+    const cbLabels = [['Já paguei', 'O mês já passou'], ['Dividir com a família', 'Aparece para as pessoas vinculadas'], ['Lembrar no vencimento', 'Aviso pelo WhatsApp']];
+    const checks = cbLabels.map(([l, d], i) => { const on = s.cbs[i]; return { label: l, desc: d, on, bg: on ? '#1e4fd8' : '#fff', border: on ? '#1e4fd8' : '#94a3b8', cardBg: on ? '#eef3fb' : '#fff', cardBorder: on ? '#5aa9ff' : '#e2e8f0', toggle: () => set({ cbs: s.cbs.map((v, j) => j === i ? !v : v) }) }; });
+    const radios = [['credit_card', 'Cartão de crédito'], ['pix', 'Pix'], ['cash', 'Dinheiro']].map(([v, l]) => { const on = s.radio === v; return { label: l, on, border: on ? '#1e4fd8' : '#94a3b8', cardBg: on ? '#eef3fb' : '#fff', cardBorder: on ? '#5aa9ff' : '#e2e8f0', pick: () => set({ radio: v }) }; });
+    const swLabels = [['Mostrar valores', 'Oculta saldos na tela inicial quando desligado'], ['Modo família', 'Inclui lançamentos de pessoas vinculadas']];
+    const switches = swLabels.map(([l, d], i) => { const on = s.sws[i]; return { label: l, desc: d, on, track: on ? '#1e4fd8' : '#cbd5e1', knob: on ? '22px' : '2px', toggle: () => set({ sws: s.sws.map((v, j) => j === i ? !v : v) }) }; });
+    const segItems = [['unica', 'Uma vez'], ['parcelado', 'Parcelado'], ['mensal', 'Todo mês']].map(([v, l]) => { const on = s.seg === v; return { label: l, bg: on ? '#fff' : 'transparent', color: on ? '#0f172a' : '#64748b', shadow: on ? '0 1px 3px rgba(15,23,42,.12)' : 'none', pick: () => set({ seg: v }) }; });
+    const first = new Date(2026, 10, 1).getDay(), days = [];
+    for (let i = 0; i < first; i++) days.push({ n: '', bg: 'transparent', color: '#fff', border: 'transparent', pick: () => {} });
+    for (let d = 1; d <= 30; d++) { const on = s.day === d; days.push({ n: d, bg: on ? '#1e4fd8' : 'transparent', color: on ? '#fff' : '#1e293b', border: d === 30 && !on ? '#5aa9ff' : 'transparent', pick: () => set({ day: d }) }); }
+    const tabs = ['Mês', 'Ano', 'Por pessoa', 'Por categoria'].map((l, i) => ({ label: l, color: s.tab === i ? '#1e4fd8' : '#64748b', border: s.tab === i ? '#1e4fd8' : 'transparent', pick: () => set({ tab: i }) }));
+    const pills = ['Mês', 'Ano', 'Por pessoa'].map((l, i) => ({ label: l, bg: s.tab === i ? '#0b1f3a' : '#fff', color: s.tab === i ? '#fff' : '#475569', border: s.tab === i ? '#0b1f3a' : '#e2e8f0', pick: () => set({ tab: i }) }));
+    const rows = [
+      ['28/11', 'Mercado do mês', 'Mercado', 'Eu', 'Pago', '#ecfdf5', '#047857', '− R$ 612,40', '#0f172a'],
+      ['27/11', 'Salário', 'Salário', 'Eu', 'Recebido', '#ecfdf5', '#047857', '+ R$ 5.200,00', '#047857'],
+      ['25/11', 'Notebook 3/10', 'Educação', 'Ana', 'Em aberto', '#fffbeb', '#92400e', '− R$ 349,90', '#0f172a'],
+      ['20/11', 'Conta de luz', 'Moradia', 'Eu', 'Atrasado', '#fff1f2', '#be123c', '− R$ 187,32', '#0f172a']
+    ].map(r => ({ date: r[0], desc: r[1], cat: r[2], who: r[3], status: r[4], sBg: r[5], sColor: r[6], value: r[7], vColor: r[8] }));
+    const mTabs = ['Todos', 'Despesas', 'Receitas', 'Cartões', 'Assinaturas'].map((l, i) => ({ label: l, color: s.mTab === i ? '#1e4fd8' : '#64748b', border: s.mTab === i ? '#1e4fd8' : 'transparent', pick: () => set({ mTab: i }) }));
+    const sheetOpts = ['Mercado', 'Moradia', 'Transporte', 'Saúde', 'Lazer', 'Educação'].map(l => ({ label: l, on: s.cat === l, color: s.cat === l ? '#1e4fd8' : '#1e293b', weight: s.cat === l ? 700 : 500, pick: () => set({ cat: l }) }));
+    const navColor = i => s.nav === i ? '#1e4fd8' : '#94a3b8';
+    const stepTitles = ['Quanto e o quê', 'Detalhes', 'Pagamento'];
+    const mTypes = [['expense', 'Despesa'], ['income', 'Receita']].map(([v, l]) => { const on = s.mType === v; return { label: l, bg: on ? '#fff' : 'transparent', color: on ? '#0f172a' : '#64748b', shadow: on ? '0 1px 3px rgba(15,23,42,.12)' : 'none', pick: () => set({ mType: v }) }; });
+    return {
+      selOpen: s.selOpen, selOpts, selLabel: s.sel || 'Selecione', selColor: s.sel ? '#1e293b' : '#94a3b8',
+      selBorder: s.selOpen ? '#1e4fd8' : '#e2e8f0', selRing: s.selOpen ? '0 0 0 3px #dce6fb' : 'none',
+      toggleSel: () => set({ selOpen: !s.selOpen }),
+      parcelas: s.parcelas, parcMenos: () => set({ parcelas: Math.max(2, s.parcelas - 1) }), parcMais: () => set({ parcelas: Math.min(120, s.parcelas + 1) }),
+      checks, radios, switches, segItems, days, dayLabel: String(s.day).padStart(2, '0') + '/11/2026',
+      tabs, pills, rows, modal: s.modal, openModal: () => set({ modal: true }), closeModal: () => set({ modal: false }),
+      mTabs, sheet: s.sheet, openSheet: () => set({ sheet: true }), closeSheet: () => set({ sheet: false }), sheetOpts, cat: s.cat,
+      nav0: navColor(0), nav1: navColor(1), nav3: navColor(3), nav4: navColor(4),
+      goNav0: () => set({ nav: 0 }), goNav1: () => set({ nav: 1 }), goNav3: () => set({ nav: 3 }), goNav4: () => set({ nav: 4 }),
+      step0: s.step === 0, step1: s.step === 1, step2: s.step === 2, stepNum: s.step + 1, stepTitle: stepTitles[s.step],
+      p1: s.step >= 1 ? '#1e4fd8' : '#e2e8f0', p2: s.step >= 2 ? '#1e4fd8' : '#e2e8f0',
+      stepCta: s.step === 2 ? 'Salvar lançamento' : 'Continuar',
+      next: () => set({ step: s.step === 2 ? 0 : s.step + 1 }), back: () => set({ step: Math.max(0, s.step - 1) }),
+      mTypes, typeColor: s.mType === 'income' ? '#047857' : '#0f172a',
+      ...this.rapidoVals()
+    };
+  }
+  parseRapido(t) {
+    const l = t.toLowerCase();
+    const income = /recebi|sal[aá]rio|freela/.test(l);
+    const m = l.match(/(\d[\d.]*(?:,\d{1,2})?)(?!\s*x)/);
+    const valor = m ? parseFloat(m[1].replace(/\./g, '').replace(',', '.')) : 0;
+    const px = l.match(/(\d+)\s*x/);
+    const rec = /todo m[eê]s|mensal/.test(l);
+    let forma = /d[eé]bito/.test(l) ? 'debit_card' : /cr[eé]dito|\d+\s*x|netflix|spotify/.test(l) ? 'credit_card' : /dinheiro/.test(l) ? 'cash' : 'pix';
+    if (income && ['credit_card', 'debit_card'].includes(forma)) forma = 'pix';
+    const cats = [[/mercado|feira/, 'Mercado'], [/\buber\b|(^|\s)99(\s|$)|gasolina|[oô]nibus/, 'Transporte'], [/notebook|celular|curso/, 'Educação'], [/netflix|spotify|cinema/, 'Lazer'], [/farm[aá]cia|m[eé]dico/, 'Saúde'], [/aluguel|luz|internet/, 'Moradia'], [/sal[aá]rio/, 'Salário']];
+    const cat = (cats.find(([r]) => r.test(l)) || [null, null])[1];
+    const w = t.trim().replace(/^recebi\s+/i, '').split(/\s+\d/)[0].trim();
+    return { tipo: income ? 'income' : 'expense', valor, desc: w ? w[0].toUpperCase() + w.slice(1) : 'Lançamento', parc: rec || income ? 1 : (px ? +px[1] : 1), cat, forma, card: /netflix/.test(l) ? 'nubank' : null, rec };
+  }
+  rapidoVals() {
+    const s = this.state, q = s.q || null, set = o => this.setState(o);
+    const upd = o => set({ q: { ...q, ...o } });
+    const brl = n => n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const setText = t => set({ qText: t, q: t.trim() ? this.parseRapido(t) : null });
+    const ex = ['mercado 45,90', 'uber 23 no débito', 'notebook 3.899 em 10x', 'netflix 55,90 todo mês', 'recebi salário 3500'];
+    const base = { qText: s.qText || '', qEmpty: !q, qHas: !!q, onType: e => setText(e.target.value), clear: () => setText(''), examples: ex.map(e => ({ label: e, pick: () => setText(e) })), feitos: s.feitos || [], hasFeitos: !!(s.feitos && s.feitos.length) };
+    if (!q) return base;
+    const inc = q.tipo === 'income';
+    const formas = inc ? [['pix', 'Pix'], ['transfer', 'Transferência'], ['cash', 'Dinheiro'], ['boleto', 'Boleto']] : [['pix', 'Pix'], ['credit_card', 'Crédito'], ['debit_card', 'Débito'], ['cash', 'Dinheiro'], ['boleto', 'Boleto']];
+    const credit = !inc && q.forma === 'credit_card';
+    const faltaCartao = credit && !q.card, faltaCat = inc && !q.cat, faltaValor = !(q.valor > 0);
+    const pend = faltaValor || faltaCartao || faltaCat;
+    const amber = '#f59e0b', amberRing = '0 0 0 3px #fef3c7';
+    const mes = credit ? 'dezembro de 2026' : 'novembro de 2026';
+    const note = q.rec ? `Repete todo mês a partir de ${mes}, até você encerrar em Assinaturas.` : !inc && q.parc > 1 && q.valor > 0 ? `${q.parc}x de cerca de R$ ${brl(q.valor / q.parc)}, a partir de ${mes}.` : `Entra em ${mes}${credit && q.card ? ', na fatura do cartão' : ''}.`;
+    return {
+      ...base,
+      qTypes: [['expense', 'Despesa', '#be123c'], ['income', 'Receita', '#047857']].map(([v, l, c]) => { const on = q.tipo === v; return { label: l, bg: on ? '#fff' : 'transparent', color: on ? c : '#64748b', shadow: on ? '0 1px 3px rgba(15,23,42,.12)' : 'none', pick: () => upd({ tipo: v, cat: null, parc: 1, card: v === 'income' ? null : q.card, forma: v === 'income' && ['credit_card', 'debit_card'].includes(q.forma) ? 'pix' : q.forma }) }; }),
+      qDesc: q.desc, qValor: brl(q.valor), valorLabel: q.rec ? 'Valor por mês' : 'Valor',
+      valorBorder: faltaValor ? amber : '#e2e8f0', valorRing: faltaValor ? amberRing : 'none',
+      showParc: !inc && !q.rec, qParc: q.parc, qParcMenos: () => upd({ parc: Math.max(1, q.parc - 1) }), qParcMais: () => upd({ parc: Math.min(120, q.parc + 1) }),
+      catLabel: inc ? 'Tipo de receita' : 'Categoria', qCat: q.cat || (inc ? 'Selecione' : 'Sem categoria'), catColor: q.cat ? '#1e293b' : '#94a3b8',
+      catBorder: faltaCat ? amber : '#e2e8f0', catRing: faltaCat ? amberRing : 'none',
+      whoLabel: inc ? 'Quem recebe' : 'De quem é', payLabel: inc ? 'Recebido via' : 'Pago com',
+      pays: formas.map(([v, l]) => { const on = q.forma === v; return { label: l, bg: on ? '#0b1f3a' : '#fff', color: on ? '#fff' : '#475569', border: on ? '#0b1f3a' : '#e2e8f0', pick: () => upd({ forma: v }) }; }),
+      showCard: credit, cardRing: faltaCartao ? amberRing : 'none',
+      qCards: [['nubank', 'Nubank', 3], ['inter', 'Inter', 10]].map(([v, l, d]) => { const on = q.card === v; return { label: l, close: d, bg: on ? '#eef3fb' : '#fff', border: on ? '#1e4fd8' : faltaCartao ? amber : '#e2e8f0', pick: () => upd({ card: v }) }; }),
+      recTrack: q.rec ? '#1e4fd8' : '#cbd5e1', recKnob: q.rec ? '22px' : '2px', toggleRec: () => upd({ rec: !q.rec, parc: 1 }),
+      hasPend: pend, pendMsg: faltaValor ? 'Informe o valor para lançar.' : faltaCartao ? 'Escolha o cartão para lançar.' : 'Escolha o tipo de receita para lançar.',
+      ctaLabel: `Lançar ${inc ? 'receita' : 'despesa'}${q.valor > 0 ? ` de R$ ${brl(q.valor)}` : ''}`,
+      ctaBg: pend ? '#e2e8f0' : '#1e4fd8', ctaColor: pend ? '#94a3b8' : '#fff', qNote: note,
+      lancar: () => { if (pend) return; set({ qText: '', q: null, feitos: [{ desc: q.desc, value: (inc ? '+ ' : '') + 'R$ ' + brl(q.valor), color: inc ? '#047857' : '#0f172a' }, ...(s.feitos || [])].slice(0, 5) }); }
+    };
+  }
+}
+</script>
+</body>
+</html>
