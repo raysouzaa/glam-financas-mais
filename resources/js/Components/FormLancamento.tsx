@@ -1,5 +1,6 @@
 import React from 'react';
 import {SeletorMes} from './SeletorMes';
+import {AlertCircle} from 'lucide-react';
 import {CampoDinheiro} from './CampoDinheiro';
 import {money} from './Shell';
 import {hoje, mesDaCompra, nomeMes, somarMeses} from './fatura';
@@ -53,7 +54,7 @@ function Campo({label, error, children, className = '', nota}: {label: React.Rea
       <span className="block mb-1 font-semibold text-slate-600">{label}</span>
       {children}
       {nota && <span className="block text-xs text-slate-400 mt-1">{nota}</span>}
-      {error && <span className="block text-red-600 text-xs mt-1">{error}</span>}
+      {error && <span className="error-msg"><AlertCircle size={14} className="shrink-0"/>{error}</span>}
     </div>
   );
 }

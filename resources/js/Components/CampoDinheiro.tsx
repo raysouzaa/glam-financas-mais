@@ -22,7 +22,8 @@ export function CampoDinheiro({value, onChange, className = '', invalido = false
       type="text"
       inputMode="numeric"
       autoComplete="off"
-      className={`field tabular-nums ${invalido ? 'border-red-400' : ''} ${className}`}
+      aria-invalid={invalido || undefined}
+      className={`field tabular-nums ${className}`}
       placeholder={props.placeholder ?? 'R$ 0,00'}
       value={centavos === null ? '' : formatar(centavos)}
       onChange={e => {
