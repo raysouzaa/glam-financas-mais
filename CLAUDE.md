@@ -47,6 +47,7 @@ Antes de mexer em qualquer tela, leia [design/README.md](design/README.md) (toke
 - Controles com 44px de altura no desktop e 48px no mobile; texto de campo 16px no mobile.
 - Nada de `<select>` nativo: use `<Select>` (desktop: listbox, mobile: bottom sheet). Datas: `<DatePicker>`. Número de parcelas: `<Stepper>`.
 - Todo campo tem estados de hover, foco (borda brand-700 + anel brand-100 de 3px), erro (`aria-invalid`, vermelho, mensagem em `.error-msg`) e desabilitado. Pendência é âmbar.
+- Componentes: [Select.tsx](resources/js/Components/Select.tsx) (`options: [valor, rótulo][]`, busca a partir de 8 opções), [DatePicker.tsx](resources/js/Components/DatePicker.tsx) (`AAAA-MM-DD`, atalhos Hoje/Ontem) e [Stepper.tsx](resources/js/Components/Stepper.tsx) (`min`, `max`, `sufixo`). Os dois primeiros abrem um painel abaixo do campo no computador e o bottom sheet `Folha` no celular ([Suspenso.tsx](resources/js/Components/Suspenso.tsx), `useTelaPequena()` = abaixo de `sm`). Erro com a prop `invalido` (vira `aria-invalid`).
 - Abaixo de `lg`: `<BottomNav>` no `Shell.tsx` (Início, Lançamentos, Lançar, Cartões, Mais).
 - Não mude textos, rotas nem regras de negócio ao aplicar o visual.
 
