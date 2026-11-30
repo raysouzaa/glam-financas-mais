@@ -5,7 +5,7 @@ import {Bar} from 'react-chartjs-2';
 import {AlertCircle, Loader2, X} from 'lucide-react';
 import {money} from './Shell';
 
-type Item = {id: number; description: string; amount_cents: number; paid: boolean; number: number; installments_count: number; recurring: boolean; categoria: string; pagamento: string; dono: string | null};
+type Item = {id: number; description: string; amount_cents: number; paid: boolean; paid_cents?: number; number: number; installments_count: number; recurring: boolean; categoria: string; pagamento: string; dono: string | null};
 type Resumo = {nome: string; pessoa: string | null; month: string; total: number; paid: number; trend: {month: string; total: number}[]; items: Item[]};
 
 const nomeDoMes = (m: string) => {
@@ -40,8 +40,8 @@ export function ResumoPessoa({chave, month: mesInicial, onClose}: {chave: string
   const titulo = dados?.nome ?? '';
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/60 p-3 sm:p-6 flex items-center justify-center" onMouseDown={e => e.target === e.currentTarget && onClose()}>
-      <div className="bg-white rounded-2xl w-full max-w-3xl shadow-2xl max-h-[92vh] flex flex-col" role="dialog" aria-modal="true" aria-label={`Despesas de ${titulo}`}>
+    <div className="modal-backdrop z-50" onMouseDown={e => e.target === e.currentTarget && onClose()}>
+      <div className="modal sm:max-w-3xl max-h-[92vh] flex flex-col" role="dialog" aria-modal="true" aria-label={`Despesas de ${titulo}`}>
         <div className="flex items-start justify-between gap-3 p-5 border-b">
           <div>
             <h2 className="font-bold text-lg">{titulo || 'Carregando…'}</h2>
@@ -88,7 +88,7 @@ export function ResumoPessoa({chave, month: mesInicial, onClose}: {chave: string
                       </div>
                       <div className="text-right shrink-0">
                         <p className="font-semibold tabular-nums text-slate-900">{money(i.amount_cents)}</p>
-                        <p className={`text-xs ${i.paid ? 'text-emerald-700' : 'text-slate-400'}`}>{i.paid ? 'Pago' : 'Em aberto'}</p>
+                        <p className={`text-xs ${i.paid ? 'text-emerald-700' : 'text-slate-400'}`}>{i.paid ? 'Pago' : (i.paid_cents ?? 0) > 0 ? `Pago ${money(i.paid_cents ?? 0)}` : 'Em aberto'}</p>
                       </div>
                     </li>
                   ))}
@@ -98,7 +98,7 @@ export function ResumoPessoa({chave, month: mesInicial, onClose}: {chave: string
           </>}
         </div>
 
-        <div className="flex justify-end gap-2 border-t p-4">
+        <div className="flex justify-end gap-2 border-t p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:pb-4">
           <button className="btn-plain" onClick={onClose}>Fechar</button>
           {dados?.pessoa && <button className="btn-primary" onClick={() => { onClose(); router.get('/cadastros', {kind: 'transactions', periodo: 'todos', pessoa: dados.pessoa!}); }}>Ver todos os lançamentos</button>}
         </div>

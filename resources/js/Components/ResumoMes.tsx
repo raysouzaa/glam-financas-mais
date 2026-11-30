@@ -5,7 +5,7 @@ import {AlertCircle, Loader2, X} from 'lucide-react';
 import {money} from './Shell';
 
 type Grupo = {name: string; total: number; qtd: number};
-type Item = {id: number; description: string; type: 'expense' | 'income'; amount_cents: number; paid: boolean; number: number; installments_count: number; recurring: boolean; categoria: string; pessoa: string; pagamento: string; mine: boolean};
+type Item = {id: number; description: string; type: 'expense' | 'income'; amount_cents: number; paid: boolean; paid_cents?: number; number: number; installments_count: number; recurring: boolean; categoria: string; pessoa: string; pagamento: string; mine: boolean};
 type Resumo = {month: string; expenses: number; incomes: number; paid: number; recurring: number; byCategory: Grupo[]; byPayment: Grupo[]; items: Item[]};
 
 const nomeDoMes = (m: string) => {
@@ -96,7 +96,7 @@ export function ResumoMes({month, onClose}: {month: string; onClose: () => void}
                       </div>
                       <div className="text-right shrink-0">
                         <p className={`font-semibold tabular-nums ${i.type === 'income' ? 'text-emerald-700' : 'text-slate-900'}`}>{i.type === 'income' ? '+ ' : ''}{money(i.amount_cents)}</p>
-                        <p className={`text-xs ${i.paid ? 'text-emerald-700' : 'text-slate-400'}`}>{i.type === 'income' ? (i.paid ? 'Recebido' : 'A receber') : (i.paid ? 'Pago' : 'Em aberto')}</p>
+                        <p className={`text-xs ${i.paid ? 'text-emerald-700' : 'text-slate-400'}`}>{!i.paid && (i.paid_cents ?? 0) > 0 ? `${i.type === 'income' ? 'Recebido' : 'Pago'} ${money(i.paid_cents ?? 0)}` : i.type === 'income' ? (i.paid ? 'Recebido' : 'A receber') : (i.paid ? 'Pago' : 'Em aberto')}</p>
                       </div>
                     </li>
                   ))}

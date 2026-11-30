@@ -201,7 +201,7 @@ class WhatsappBot
         if (! $t) {
             return $this->r('Não encontrei lançamento feito pelo WhatsApp nas últimas 24 horas para desfazer.', 'desfazer_vazio', $user);
         }
-        if ($t->installments()->where('paid', true)->exists()) {
+        if ($t->installments()->where('paid_cents', '>', 0)->exists()) {
             return $this->r('Esse lançamento já tem parcela paga. Para excluir, desmarque o pagamento no app.', 'desfazer_bloqueado', $user);
         }
 

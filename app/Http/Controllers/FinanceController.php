@@ -1,7 +1,7 @@
 <?php
 namespace App\Http\Controllers;
 use App\Models\{Person,Category,CreditCard,FinancialAccount,Transaction,Installment,User};
-use App\Services\{Audit,InstallmentService};
+use App\Services\{Audit,InstallmentService,Pagamentos};
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -47,7 +47,7 @@ class FinanceController {
   $month=(string)$r->query('month');abort_unless(preg_match('/^\d{4}-(0[1-9]|1[0-2])$/',$month),422);$mes=$month.'-01';$uid=$this->uid($r);
   $itens=$this->parcelas($r)->where('i.due_month',$mes)
    ->leftJoin('categories as c','c.id','=','t.category_id')->leftJoin('people as p','p.id','=','t.person_id')->leftJoin('credit_cards as cc','cc.id','=','t.credit_card_id')
-   ->selectRaw("i.id,i.number,i.amount_cents,i.paid,t.id as transaction_id,t.description,t.type,t.payment_method,t.installments_count,t.recurring,t.user_id,COALESCE(c.name,'Sem categoria') as categoria,".$this->nomePessoa($r)[0]." as pessoa,CASE WHEN t.user_id=? THEN cc.name END as cartao",array_merge($this->nomePessoa($r)[1],[$uid]))
+   ->selectRaw("i.id,i.number,i.amount_cents,i.paid,i.paid_cents,t.id as transaction_id,t.description,t.type,t.payment_method,t.installments_count,t.recurring,t.user_id,COALESCE(c.name,'Sem categoria') as categoria,".$this->nomePessoa($r)[0]." as pessoa,CASE WHEN t.user_id=? THEN cc.name END as cartao",array_merge($this->nomePessoa($r)[1],[$uid]))
    ->orderBy('t.type')->orderByDesc('i.amount_cents')->get();
   $formas=['credit_card'=>'Crédito','debit_card'=>'Débito','pix'=>'Pix','cash'=>'Dinheiro','transfer'=>'Transferência','boleto'=>'Boleto','other'=>'Outro'];
   $despesas=$itens->where('type','expense');$receitas=$itens->where('type','income');
@@ -55,11 +55,11 @@ class FinanceController {
   return response()->json([
    'month'=>$month,
    'expenses'=>(int)$despesas->sum('amount_cents'),'incomes'=>(int)$receitas->sum('amount_cents'),
-   'paid'=>(int)$despesas->where('paid',true)->sum('amount_cents'),
+   'paid'=>(int)$despesas->sum('paid_cents'),
    'recurring'=>(int)$despesas->where('recurring',true)->sum('amount_cents'),
    'byCategory'=>$agrupar($despesas,fn($i)=>$i->categoria),
    'byPayment'=>$agrupar($despesas,fn($i)=>$i->payment_method==='credit_card'?($i->cartao?:'Cartão de crédito'):($formas[$i->payment_method]??'Outro')),
-   'items'=>$itens->map(fn($i)=>['id'=>$i->id,'description'=>$i->description,'type'=>$i->type,'amount_cents'=>(int)$i->amount_cents,'paid'=>(bool)$i->paid,'number'=>(int)$i->number,'installments_count'=>(int)$i->installments_count,'recurring'=>(bool)$i->recurring,'categoria'=>$i->categoria,'pessoa'=>$i->pessoa,'pagamento'=>$i->payment_method==='credit_card'?($i->cartao?:'Crédito'):($formas[$i->payment_method]??'Outro'),'mine'=>(int)$i->user_id===$uid])->values(),
+   'items'=>$itens->map(fn($i)=>['id'=>$i->id,'description'=>$i->description,'type'=>$i->type,'amount_cents'=>(int)$i->amount_cents,'paid'=>(bool)$i->paid,'paid_cents'=>(int)$i->paid_cents,'number'=>(int)$i->number,'installments_count'=>(int)$i->installments_count,'recurring'=>(bool)$i->recurring,'categoria'=>$i->categoria,'pessoa'=>$i->pessoa,'pagamento'=>$i->payment_method==='credit_card'?($i->cartao?:'Crédito'):($formas[$i->payment_method]??'Outro'),'mine'=>(int)$i->user_id===$uid])->values(),
   ]);
  }
  /**
@@ -74,15 +74,15 @@ class FinanceController {
    ->when($pessoaId,fn($q)=>$q->where('t.person_id',$pessoaId)->whereRaw("($pessoaSql)<>'Eu'"),fn($q)=>$q->whereRaw("($pessoaSql)='Eu'"));
   $formas=['credit_card'=>'Crédito','debit_card'=>'Débito','pix'=>'Pix','cash'=>'Dinheiro','transfer'=>'Transferência','boleto'=>'Boleto','other'=>'Outro'];
   $itens=$base()->where('i.due_month',$month.'-01')->leftJoin('categories as c','c.id','=','t.category_id')->leftJoin('credit_cards as cc','cc.id','=','t.credit_card_id')->leftJoin('users as u','u.id','=','t.user_id')
-   ->selectRaw("i.id,i.number,i.amount_cents,i.paid,t.description,t.payment_method,t.installments_count,t.recurring,t.user_id,COALESCE(c.name,'Sem categoria') as categoria,CASE WHEN t.user_id=$uid THEN cc.name END as cartao,u.name as dono")
+   ->selectRaw("i.id,i.number,i.amount_cents,i.paid,i.paid_cents,t.description,t.payment_method,t.installments_count,t.recurring,t.user_id,COALESCE(c.name,'Sem categoria') as categoria,CASE WHEN t.user_id=$uid THEN cc.name END as cartao,u.name as dono")
    ->orderByDesc('i.amount_cents')->get();
   $ini=\Carbon\CarbonImmutable::parse($month.'-01');$meses=[];for($k=-2;$k<=5;$k++)$meses[$ini->addMonths($k)->format('Y-m')]=0;
   foreach($base()->whereBetween('i.due_month',[$ini->subMonths(2)->toDateString(),$ini->addMonths(5)->toDateString()])->selectRaw("to_char(i.due_month,'YYYY-MM') as m,SUM(i.amount_cents) as total")->groupByRaw("to_char(i.due_month,'YYYY-MM')")->get() as $l)$meses[$l->m]=(int)$l->total;
   return response()->json([
    'nome'=>$nome,'pessoa'=>$pessoaId,'month'=>$month,
-   'total'=>(int)$itens->sum('amount_cents'),'paid'=>(int)$itens->where('paid',true)->sum('amount_cents'),
+   'total'=>(int)$itens->sum('amount_cents'),'paid'=>(int)$itens->sum('paid_cents'),
    'trend'=>collect($meses)->map(fn($v,$m)=>['month'=>$m,'total'=>$v])->values(),
-   'items'=>$itens->map(fn($i)=>['id'=>$i->id,'description'=>$i->description,'amount_cents'=>(int)$i->amount_cents,'paid'=>(bool)$i->paid,'number'=>(int)$i->number,'installments_count'=>(int)$i->installments_count,'recurring'=>(bool)$i->recurring,'categoria'=>$i->categoria,
+   'items'=>$itens->map(fn($i)=>['id'=>$i->id,'description'=>$i->description,'amount_cents'=>(int)$i->amount_cents,'paid'=>(bool)$i->paid,'paid_cents'=>(int)$i->paid_cents,'number'=>(int)$i->number,'installments_count'=>(int)$i->installments_count,'recurring'=>(bool)$i->recurring,'categoria'=>$i->categoria,
     'pagamento'=>$i->payment_method==='credit_card'?($i->cartao?:'Crédito'):($formas[$i->payment_method]??'Outro'),'dono'=>(int)$i->user_id===$uid?null:$i->dono])->values(),
   ]);
  }
@@ -98,8 +98,9 @@ class FinanceController {
   // (padrão: o mês atual; ?mes=todos soma todos os meses)
   $cpf=preg_replace('/\D/','',(string)$r->user()->cpf);
   $mes=now()->startOfMonth()->toDateString();$proximo=now()->startOfMonth()->addMonth()->toDateString();
-  $somas="SUM(CASE WHEN NOT i.paid THEN i.amount_cents ELSE 0 END) as aberto,SUM(CASE WHEN NOT i.paid AND i.due_month='$mes' THEN i.amount_cents ELSE 0 END) as mes,"
-   ."SUM(CASE WHEN NOT i.paid AND i.due_month='$proximo' THEN i.amount_cents ELSE 0 END) as proximo,SUM(CASE WHEN i.paid THEN i.amount_cents ELSE 0 END) as pago,"
+  // Em aberto = o que falta de cada parcela (considera pagamentos parciais); pago = soma dos pagamentos.
+  $somas="SUM(GREATEST(i.amount_cents-i.paid_cents,0)) as aberto,SUM(CASE WHEN i.due_month='$mes' THEN GREATEST(i.amount_cents-i.paid_cents,0) ELSE 0 END) as mes,"
+   ."SUM(CASE WHEN i.due_month='$proximo' THEN GREATEST(i.amount_cents-i.paid_cents,0) ELSE 0 END) as proximo,SUM(LEAST(i.paid_cents,i.amount_cents)) as pago,"
    ."COUNT(DISTINCT t.id) as lancamentos,MAX(CASE WHEN NOT i.paid THEN i.due_month END) as ate";
   $item=fn($l)=>['id'=>(string)$l->id,'nome'=>$l->nome,'aberto'=>(int)$l->aberto,'mes'=>(int)$l->mes,'proximo'=>(int)$l->proximo,'pago'=>(int)$l->pago,'lancamentos'=>(int)$l->lancamentos,'ate'=>$l->ate?substr((string)$l->ate,0,10):null];
   $quemMeDeve=$this->parcelas($r)->when($filtro,fn($q)=>$q->where('i.due_month',$filtro))->join('people as p','p.id','=','t.person_id')->where('t.user_id',$uid)->where('t.type','expense')
@@ -117,6 +118,21 @@ class FinanceController {
   * despesas e receitas soma tudo o que bate com período e pesquisa, não só a página aberta.
   */
  private function listaLancamentos(Request $r):array{
+  [$base,$busca,$tipo,$filtroNome]=$this->consultaLista($r);
+  $resumo=['expense'=>['total'=>0,'qtd'=>0],'income'=>['total'=>0,'qtd'=>0]];
+  foreach((clone $base)->toBase()->selectRaw('type,COUNT(*) as qtd,COALESCE(SUM(amount_cents),0) as total')->groupBy('type')->get() as $l)$resumo[$l->type]=['total'=>(int)$l->total,'qtd'=>(int)$l->qtd];
+  if($tipo!=='todos')$base->where('type',$tipo);
+  $pagina=$base->with(['person','category','creditCard','financialAccount','installments'=>fn($q)=>$q->orderBy('number'),'installments.payments:id,installment_id,amount_cents,paid_on,notes','owner:id,name'])
+   ->orderByRaw('COALESCE(purchase_date,start_month) DESC')->orderByDesc('created_at')->orderBy('id')->paginate(self::POR_PAGINA,['*'],'pagina');
+  return ['rows'=>$this->ocultarDadosDoDono($pagina->getCollection(),$r)->values(),'resumo'=>$resumo,'filtros'=>['busca'=>$busca,'tipo'=>$tipo,'pessoa'=>$filtroNome?($r->query('pessoa')?:null):null,'dono'=>$filtroNome&&!$r->query('pessoa')?(int)$r->query('dono'):null,'nome'=>$filtroNome],
+   'pagina'=>['atual'=>$pagina->currentPage(),'ultima'=>$pagina->lastPage(),'total'=>$pagina->total(),'de'=>$pagina->firstItem(),'ate'=>$pagina->lastItem()]];
+ }
+ /**
+  * Consulta da lista de lançamentos com os filtros da URL (período, pessoa/dono, pesquisa), sem o tipo e sem paginação.
+  * Usada pela lista e por "Marcar como pagos" com todos os lançamentos do filtro.
+  * @return array{0:\Illuminate\Database\Eloquent\Builder,1:string,2:string,3:?string}
+  */
+ private function consultaLista(Request $r):array{
   $busca=trim(mb_substr((string)$r->query('busca'),0,100));$tipo=in_array($r->query('tipo'),['expense','income'],true)?$r->query('tipo'):'todos';
   $base=$this->filtroPeriodo($this->visiveis(Transaction::query(),$r,'transactions'),$r);
   // Vindo de "Dívidas por pessoa": ?pessoa= (Pessoa da própria conta) ou ?dono= (conta que lançou para mim).
@@ -126,13 +142,26 @@ class FinanceController {
   if($busca!==''){$like='%'.addcslashes($busca,'%_\\').'%';$base->where(fn($w)=>$w->where('description','ilike',$like)
    ->orWhereHas('person',fn($q)=>$q->where('name','ilike',$like))->orWhereHas('category',fn($q)=>$q->where('name','ilike',$like))
    ->orWhereHas('owner',fn($q)=>$q->where('name','ilike',$like)));}
-  $resumo=['expense'=>['total'=>0,'qtd'=>0],'income'=>['total'=>0,'qtd'=>0]];
-  foreach((clone $base)->toBase()->selectRaw('type,COUNT(*) as qtd,COALESCE(SUM(amount_cents),0) as total')->groupBy('type')->get() as $l)$resumo[$l->type]=['total'=>(int)$l->total,'qtd'=>(int)$l->qtd];
-  if($tipo!=='todos')$base->where('type',$tipo);
-  $pagina=$base->with(['person','category','creditCard','financialAccount','installments'=>fn($q)=>$q->orderBy('number'),'owner:id,name'])
-   ->orderByRaw('COALESCE(purchase_date,start_month) DESC')->orderByDesc('created_at')->orderBy('id')->paginate(self::POR_PAGINA,['*'],'pagina');
-  return ['rows'=>$this->ocultarDadosDoDono($pagina->getCollection(),$r)->values(),'resumo'=>$resumo,'filtros'=>['busca'=>$busca,'tipo'=>$tipo,'pessoa'=>$filtroNome?($r->query('pessoa')?:null):null,'dono'=>$filtroNome&&!$r->query('pessoa')?(int)$r->query('dono'):null,'nome'=>$filtroNome],
-   'pagina'=>['atual'=>$pagina->currentPage(),'ultima'=>$pagina->lastPage(),'total'=>$pagina->total(),'de'=>$pagina->firstItem(),'ate'=>$pagina->lastItem()]];
+  return [$base,$busca,$tipo,$filtroNome];
+ }
+ /**
+  * "Marcar como pagos" da lista de lançamentos (POST /lancamentos/marcar-pagos, com os filtros da lista na query string).
+  * Recebe ids (lançamentos marcados na tela) ou todos=1 (todos os do filtro atual). Só lançamentos da própria conta.
+  * Quais parcelas: com a lista em um mês (?mes=, ou sem filtro, que é o mês atual), as que vencem nele; em outro
+  * período, as em aberto que vencem até o mês atual (as futuras ficam em aberto). Na receita, "pago" = recebido.
+  */
+ public function marcarPagos(Request $r){
+  $data=$r->validate(['ids'=>'array|max:500','ids.*'=>'uuid','todos'=>'boolean']);$uid=$this->uid($r);
+  if($r->boolean('todos')){[$q,,$tipo]=$this->consultaLista($r);if($tipo!=='todos')$q->where('type',$tipo);}
+  else{abort_if(empty($data['ids']),422,'Selecione ao menos um lançamento.');$q=Transaction::whereIn('id',$data['ids']);}
+  $ids=$q->where('transactions.user_id',$uid)->pluck('transactions.id');
+  $mes=(string)$r->query('mes');if($mes===''&&!$r->hasAny(['ano','de','ate','periodo']))$mes=now()->format('Y-m');
+  $parcelas=Installment::whereIn('transaction_id',$ids)->where('paid',false)
+   ->when(preg_match('/^\d{4}-(0[1-9]|1[0-2])$/',$mes),fn($w)=>$w->where('due_month',$mes.'-01'),fn($w)=>$w->where('due_month','<=',now()->startOfMonth()->toDateString()))
+   ->limit(5000)->get();
+  DB::transaction(function()use($parcelas){$p=app(Pagamentos::class);foreach($parcelas as $i)$p->quitar($i);});
+  $n=$parcelas->count();
+  return back()->with($n?'success':'error',$n?($n===1?'1 parcela marcada como paga.':"$n parcelas marcadas como pagas."):'Nenhuma parcela em aberto para marcar nesse período.');
  }
  /**
   * Filtro de período da lista de lançamentos: ?mes=AAAA-MM ou ?ano=AAAA pelo mês do lançamento
@@ -226,10 +255,21 @@ class FinanceController {
   * já entram pagos (na receita, recebidos): quem lança algo antigo normalmente já pagou aquilo.
   */
  public function storeTransaction(Request $r,InstallmentService $service){$data=$this->transactionData($r)+['user_id'=>$this->uid($r)];$quitar=$r->boolean('quitar_anteriores');DB::transaction(function()use($data,$service,$quitar){$row=Transaction::create($data);$service->rebuild($row);Audit::write('create','transactions',$row->id,null,$row->toArray());
-  if($quitar)foreach($row->installments()->where('paid',false)->where('due_month','<',now()->startOfMonth()->toDateString())->get() as $i){$antes=$i->toArray();$i->update(['paid'=>true,'paid_at'=>now()]);Audit::write('payment','installments',(string)$i->id,$antes,$i->fresh()->toArray());}});return back()->with('success','Lançamento cadastrado.');}
- public function updateTransaction(Request $r,Transaction $transaction,InstallmentService $service){$this->meu($r,$transaction);$data=$this->transactionData($r);if(!($transaction->recurring&&$data['recurring'])&&$transaction->installments()->where('paid',true)->exists())return back()->withErrors(['amount'=>$transaction->recurring?'Este lançamento recorrente já tem meses pagos e não pode deixar de ser recorrente. Para parar, use Encerrar em Assinaturas.':'Não é possível alterar um lançamento com parcelas pagas.']);DB::transaction(function()use($transaction,$data,$service){$old=$transaction->toArray();$transaction->update($data);$service->rebuild($transaction);Audit::write('update','transactions',$transaction->id,$old,$transaction->fresh()->toArray());});return back()->with('success','Lançamento alterado.');}
- public function destroyTransaction(Request $r,Transaction $transaction){$this->meu($r,$transaction);if($transaction->installments()->where('paid',true)->exists())return back()->withErrors(['delete'=>$transaction->recurring?'Este lançamento recorrente já tem meses pagos. Para parar, use Encerrar em Assinaturas.':'Não é possível excluir um lançamento com parcelas pagas.']);DB::transaction(function()use($transaction){$old=$transaction->toArray();$transaction->delete();Audit::write('delete','transactions',$transaction->id,$old,null);});return back()->with('success','Lançamento excluído.');}
- public function paid(Request $r,Installment $installment){abort_unless((int)Transaction::withTrashed()->whereKey($installment->transaction_id)->value('user_id')===$this->uid($r),404);$r->validate(['paid'=>'required|boolean']);DB::transaction(function()use($r,$installment){$before=$installment->toArray();$installment->update(['paid'=>$r->boolean('paid'),'paid_at'=>$r->boolean('paid')?now():null]);Audit::write('payment','installments',(string)$installment->id,$before,$installment->fresh()->toArray());});return back()->with('success','Parcela atualizada.');}
+  if($quitar)foreach($row->installments()->where('paid',false)->where('due_month','<',now()->startOfMonth()->toDateString())->get() as $i)app(Pagamentos::class)->quitar($i);});return back()->with('success','Lançamento cadastrado.');}
+ public function updateTransaction(Request $r,Transaction $transaction,InstallmentService $service){$this->meu($r,$transaction);$data=$this->transactionData($r);if(!($transaction->recurring&&$data['recurring'])&&$transaction->installments()->where('paid_cents','>',0)->exists())return back()->withErrors(['amount'=>$transaction->recurring?'Este lançamento recorrente já tem meses com pagamento e não pode deixar de ser recorrente. Para parar, use Encerrar em Assinaturas.':'Não é possível alterar um lançamento com parcelas pagas (ou pagas em parte). Desfaça os pagamentos antes.']);DB::transaction(function()use($transaction,$data,$service){$old=$transaction->toArray();$transaction->update($data);$service->rebuild($transaction);Audit::write('update','transactions',$transaction->id,$old,$transaction->fresh()->toArray());});return back()->with('success','Lançamento alterado.');}
+ public function destroyTransaction(Request $r,Transaction $transaction){$this->meu($r,$transaction);if($transaction->installments()->where('paid_cents','>',0)->exists())return back()->withErrors(['delete'=>$transaction->recurring?'Este lançamento recorrente já tem meses com pagamento. Para parar, use Encerrar em Assinaturas.':'Não é possível excluir um lançamento com parcelas pagas (ou pagas em parte). Desfaça os pagamentos antes.']);DB::transaction(function()use($transaction){$old=$transaction->toArray();$transaction->delete();Audit::write('delete','transactions',$transaction->id,$old,null);});return back()->with('success','Lançamento excluído.');}
+ /** Marcar como paga (quita o que falta) ou desmarcar (estorna todos os pagamentos da parcela). */
+ public function paid(Request $r,Installment $installment,Pagamentos $pagamentos){$this->minhaParcela($r,$installment);$r->validate(['paid'=>'required|boolean']);
+  $r->boolean('paid')?$pagamentos->quitar($installment):$pagamentos->estornar($installment);return back()->with('success','Parcela atualizada.');}
+ /** Pagamento parcial de uma parcela (POST /parcelas/{id}/pagamentos): valor em reais e data opcional. */
+ public function pagamentoParcial(Request $r,Installment $installment,Pagamentos $pagamentos){$this->minhaParcela($r,$installment);
+  $data=$r->validate(['valor'=>'required|numeric|decimal:0,2|gt:0','data'=>'nullable|date_format:Y-m-d|before_or_equal:today','obs'=>'nullable|string|max:255'],['valor.gt'=>'Informe um valor maior que zero.','data.before_or_equal'=>'A data do pagamento não pode ser no futuro.']);
+  $centavos=(int)round((float)$data['valor']*100);$falta=$installment->restanteCents();
+  if($falta<=0)return back()->withErrors(['valor'=>'Esta parcela já está paga.']);
+  if($centavos>$falta)return back()->withErrors(['valor'=>'O valor é maior do que falta pagar ('.number_format($falta/100,2,',','.').').']);
+  $pagamentos->registrar($installment,$centavos,$data['data']??null,'app',null,$data['obs']??null);
+  return back()->with('success',$installment->fresh()->paid?'Parcela quitada.':'Pagamento parcial registrado.');}
+ private function minhaParcela(Request $r,Installment $i):void{abort_unless((int)Transaction::withTrashed()->whereKey($i->transaction_id)->value('user_id')===$this->uid($r),404);}
  private function model(string $kind){return match($kind){'people'=>Person::class,'categories'=>Category::class,'accounts'=>FinancialAccount::class,'cards'=>CreditCard::class,default=>abort(404)};}
  private function fields(Request $r,string $kind,?string $id=null):array{$uid=$this->uid($r);if($kind==='people')$r->merge(['cpf'=>Cpf::normalizar($r->input('cpf'))]);return match($kind){
   'people'=>$r->validate(['name'=>['required','string','max:120',Rule::unique('people','name')->where('user_id',$uid)->ignore($id)],'cpf'=>['nullable',Rule::unique('people','cpf')->where('user_id',$uid)->ignore($id),function(string $a,mixed $v,\Closure $fail){if(!Cpf::valido((string)$v))$fail('Informe um CPF válido.');}],'active'=>'boolean'],['cpf.unique'=>'Você já cadastrou uma pessoa com este CPF.','name.unique'=>'Você já cadastrou uma pessoa com este nome.']),
