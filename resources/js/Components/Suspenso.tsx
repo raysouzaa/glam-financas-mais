@@ -57,7 +57,7 @@ export function Folha({titulo, onFechar, children, acao}: {
       <span className="sheet-handle"/>
       <div className="mb-2 flex min-h-10 items-center justify-between gap-3">
         <span className="text-base font-bold text-slate-900">{titulo}</span>
-        {acao ?? <button type="button" onClick={onFechar} className="h-10 rounded-lg px-2 text-sm font-semibold text-brand-700 hover:bg-brand-50">Fechar</button>}
+        {acao ?? <button type="button" onClick={onFechar} className="h-11 rounded-xl px-3 text-sm font-semibold text-brand-700 hover:bg-brand-50">Fechar</button>}
       </div>
       {children}
     </div>

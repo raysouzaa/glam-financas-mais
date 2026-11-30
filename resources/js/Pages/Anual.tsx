@@ -76,7 +76,7 @@ export default function Anual({ano, meses, categorias, receitas, pagamentos, pes
           <span className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 font-semibold"><CalendarRange size={17} className="text-brand-700"/> {ano}</span>
           <button className="btn-plain px-3" onClick={() => ir(ano + 1)} aria-label="Próximo ano"><ChevronRight size={18}/></button>
         </div>
-        <Link href="/" className="text-sm font-semibold text-brand-700 flex items-center gap-1">Ver o painel do mês <ArrowUpRight size={16}/></Link>
+        <Link href="/" className="text-sm font-semibold text-brand-700 inline-flex min-h-11 items-center gap-1">Ver o painel do mês <ArrowUpRight size={16}/></Link>
       </div>
 
       <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
