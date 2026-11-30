@@ -70,7 +70,7 @@ function Cartao({item, lado, mes, proximo, filtro}: {item: Item; lado: 'recebo' 
       </div>
 
       <button type="button" onClick={() => verLancamentos(lado === 'recebo' ? {pessoa: item.id} : {dono: item.id})}
-        className="mt-4 flex min-h-11 w-full items-center justify-center gap-1 rounded-xl bg-brand-50 px-4 text-sm font-semibold text-brand-700 hover:bg-brand-100">
+        className="btn-outline mt-4 w-full">
         Ver lançamentos<ChevronRight size={16}/>
       </button>
     </li>

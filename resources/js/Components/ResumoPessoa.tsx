@@ -40,8 +40,8 @@ export function ResumoPessoa({chave, month: mesInicial, onClose}: {chave: string
   const titulo = dados?.nome ?? '';
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/60 p-3 sm:p-6 flex items-center justify-center" onMouseDown={e => e.target === e.currentTarget && onClose()}>
-      <div className="bg-white rounded-2xl w-full max-w-3xl shadow-2xl max-h-[92vh] flex flex-col" role="dialog" aria-modal="true" aria-label={`Despesas de ${titulo}`}>
+    <div className="modal-backdrop z-50" onMouseDown={e => e.target === e.currentTarget && onClose()}>
+      <div className="modal sm:max-w-3xl max-h-[92vh] flex flex-col" role="dialog" aria-modal="true" aria-label={`Despesas de ${titulo}`}>
         <div className="flex items-start justify-between gap-3 p-5 border-b">
           <div>
             <h2 className="font-bold text-lg">{titulo || 'Carregando…'}</h2>
@@ -98,7 +98,7 @@ export function ResumoPessoa({chave, month: mesInicial, onClose}: {chave: string
           </>}
         </div>
 
-        <div className="flex justify-end gap-2 border-t p-4">
+        <div className="flex justify-end gap-2 border-t p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:pb-4">
           <button className="btn-plain" onClick={onClose}>Fechar</button>
           {dados?.pessoa && <button className="btn-primary" onClick={() => { onClose(); router.get('/cadastros', {kind: 'transactions', periodo: 'todos', pessoa: dados.pessoa!}); }}>Ver todos os lançamentos</button>}
         </div>
