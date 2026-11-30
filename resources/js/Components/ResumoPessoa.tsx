@@ -4,6 +4,7 @@ import {router} from '@inertiajs/react';
 import {Bar} from 'react-chartjs-2';
 import {AlertCircle, Loader2, X} from 'lucide-react';
 import {money} from './Shell';
+import {COR, BARRA, EIXOS} from './graficos';
 
 type Item = {id: number; description: string; amount_cents: number; paid: boolean; paid_cents?: number; number: number; installments_count: number; recurring: boolean; categoria: string; pagamento: string; dono: string | null};
 type Resumo = {nome: string; pessoa: string | null; month: string; total: number; paid: number; trend: {month: string; total: number}[]; items: Item[]};
@@ -59,8 +60,8 @@ export function ResumoPessoa({chave, month: mesInicial, onClose}: {chave: string
               <p className="text-xs text-slate-400 mb-3">Clique em um mês para ver as despesas dele.</p>
               <div className="h-48">
                 <Bar
-                  data={{labels: dados.trend.map(v => mesCurto(v.month)), datasets: [{label: 'Valor (R$)', data: dados.trend.map(v => v.total / 100), backgroundColor: dados.trend.map(v => v.month === month ? '#1E4FD8' : '#93c5fd'), borderRadius: 7}]}}
-                  options={{responsive: true, maintainAspectRatio: false, plugins: {legend: {display: false}},
+                  data={{labels: dados.trend.map(v => mesCurto(v.month)), datasets: [{label: 'Despesas', data: dados.trend.map(v => v.total / 100), backgroundColor: dados.trend.map(v => v.month === month ? COR.marca : COR.marcaClara), ...BARRA}]}}
+                  options={{responsive: true, maintainAspectRatio: false, scales: {...EIXOS, y: {...EIXOS.y, ticks: {...EIXOS.y.ticks, callback: (v: any) => money(Number(v) * 100).replace(',00', '')}}}, plugins: {legend: {display: false}, tooltip: {callbacks: {label: (c: any) => `Despesas: ${money(Math.round(c.raw * 100))}`}}},
                     onClick: (_e: any, el: any[]) => { if (el.length) setMonth(dados.trend[el[0].index].month); },
                     onHover: (e: any, el: any[]) => { const t = e?.native?.target; if (t) t.style.cursor = el.length ? 'pointer' : 'default'; }}}/>
               </div>

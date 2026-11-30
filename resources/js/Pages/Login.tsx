@@ -8,7 +8,7 @@ type Verify = {name?: string; email: string; minutes?: number};
 /** Cartão exibido quando a senha está certa, mas o e-mail da conta ainda não foi confirmado. */
 function VerifyNotice({verify, onResend, resending, onClose}: {verify: Verify; onResend: () => void; resending: boolean; onClose: () => void}) {
   return (
-    <div role="status" className="rounded-2xl border border-sky-200 bg-sky-50 p-5 mb-5 text-sm text-slate-700">
+    <div role="status" className="rounded-2xl border border-brand-100 bg-brand-50 p-5 mb-5 text-sm text-slate-700">
       <div className="flex gap-3">
         <span className="h-10 w-10 shrink-0 rounded-full bg-white text-brand-700 flex items-center justify-center shadow-sm"><MailCheck size={20}/></span>
         <div>
@@ -22,7 +22,7 @@ function VerifyNotice({verify, onResend, resending, onClose}: {verify: Verify; o
         {verify.minutes ? <li>• O link vale por {verify.minutes} minutos. Se expirou, é só pedir outro.</li> : null}
       </ul>
       <div className="mt-4 flex flex-wrap items-center gap-3">
-        <button type="button" className="btn-primary text-sm flex items-center gap-2 disabled:opacity-60" onClick={onResend} disabled={resending}>
+        <button type="button" className="btn-primary text-sm flex items-center gap-2" onClick={onResend} disabled={resending}>
           <RefreshCw size={16} className={resending ? 'animate-spin' : ''}/>{resending ? 'Enviando…' : 'Reenviar o link'}
         </button>
         <button type="button" className="text-sm text-slate-500 hover:text-slate-800 underline" onClick={onClose}>Entrar com outra conta</button>

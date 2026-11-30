@@ -148,8 +148,8 @@ export function FormLancamento({f, people, categories, cards, accounts, etapa}: 
 
   // onChange continua recebendo um "evento" ({target:{value}}), como no <select> de antes.
   // Com `vazio`, a opção vazia continua na lista para poder limpar o campo, menos quando ele é obrigatório.
-  const select = ({value, onChange, required, rotulo, erro}: {value: string; onChange: (e: {target: {value: string}}) => void; required?: boolean; rotulo: string; erro?: string}, opcoes: [string, string][], vazio?: string) => (
-    <Select aria-label={rotulo} titulo={rotulo} required={required} invalido={!!erro} value={value} onChange={v => onChange({target: {value: v}})}
+  const select = ({value, onChange, required, rotulo, erro, pendente}: {value: string; onChange: (e: {target: {value: string}}) => void; required?: boolean; rotulo: string; erro?: string; pendente?: boolean}, opcoes: [string, string][], vazio?: string) => (
+    <Select aria-label={rotulo} titulo={rotulo} required={required} invalido={!!erro} pendente={pendente} value={value} onChange={v => onChange({target: {value: v}})}
       placeholder={vazio ?? 'Selecione'} options={vazio !== undefined && !required ? [['', vazio], ...opcoes] : opcoes}/>
   );
 
@@ -161,7 +161,7 @@ export function FormLancamento({f, people, categories, cards, accounts, etapa}: 
       {select({rotulo: income ? 'Quem recebe' : 'De quem é a despesa', erro: f.errors.person_id, value: d.person_id || '', onChange: (e: any) => f.setData('person_id', e.target.value || null)}, people.map((p: any) => [p.id, p.name]), 'Eu (lançamento meu)')}
     </Campo>
     <Campo oculto={fora(2)} label={income ? 'Tipo de receita' : 'Categoria'} error={f.errors.category_id}>
-      {select({rotulo: income ? 'Tipo de receita' : 'Categoria', erro: f.errors.category_id, value: d.category_id || '', required: income, onChange: (e: any) => f.setData('category_id', e.target.value || null)}, categories.filter((c: any) => c.type === d.type).map((c: any) => [c.id, c.name]), 'Selecione')}
+      {select({rotulo: income ? 'Tipo de receita' : 'Categoria', erro: f.errors.category_id, value: d.category_id || '', required: income, pendente: income && !d.category_id, onChange: (e: any) => f.setData('category_id', e.target.value || null)}, categories.filter((c: any) => c.type === d.type).map((c: any) => [c.id, c.name]), 'Selecione')}
     </Campo>
 
     <Campo oculto={fora(2)} className="sm:col-span-2" label="Repetição">
@@ -204,7 +204,7 @@ export function FormLancamento({f, people, categories, cards, accounts, etapa}: 
     </Campo>
     {credito && (
       <Campo oculto={fora(3)} label="Cartão de crédito" error={f.errors.credit_card_id}>
-        {select({rotulo: 'Cartão de crédito', erro: f.errors.credit_card_id, required: true, value: d.credit_card_id || '', onChange: (e: any) => mudar({credit_card_id: e.target.value}, true)}, cards.map((c: any) => [c.id, c.name]), 'Selecione')}
+        {select({rotulo: 'Cartão de crédito', erro: f.errors.credit_card_id, required: true, pendente: !d.credit_card_id, value: d.credit_card_id || '', onChange: (e: any) => mudar({credit_card_id: e.target.value}, true)}, cards.map((c: any) => [c.id, c.name]), 'Selecione')}
       </Campo>
     )}
     {pelaConta && (

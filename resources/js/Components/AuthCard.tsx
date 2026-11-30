@@ -8,7 +8,7 @@ import {abrirPreferenciasCookies} from './AvisoCookies';
 export default function AuthCard({subtitle, onSubmit, children}: {subtitle: string; onSubmit: (e: React.FormEvent) => void; children: React.ReactNode}) {
   const flash = ((usePage().props as any).flash || {}) as {success?: string; error?: string};
   return (
-    <div className="min-h-screen bg-gradient-to-br from-brand-900 via-brand-700 to-sky-500 flex flex-col justify-center items-center gap-5 p-4">
+    <div className="min-h-screen bg-gradient-to-br from-brand-900 via-brand-700 to-brand-500 flex flex-col justify-center items-center gap-5 p-4">
       <form className="w-full max-w-md rounded-3xl bg-white p-8 sm:p-10 shadow-2xl" onSubmit={onSubmit} noValidate>
         <h1 className="mb-1"><Logo className="h-11 w-auto max-w-full"/></h1>
         <p className="text-slate-500 mt-2 mb-6">{subtitle}</p>

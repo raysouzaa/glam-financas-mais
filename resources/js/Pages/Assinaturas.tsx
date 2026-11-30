@@ -3,6 +3,7 @@ import {Link, router} from '@inertiajs/react';
 import {Plus, Repeat, RotateCcw, Sparkles, StopCircle} from 'lucide-react';
 import {Shell, money, Empty} from '../Components/Shell';
 import {nomeMes} from '../Components/fatura';
+import {confirmar} from '../Components/Confirmar';
 
 type Recorrente = {
   id: string; description: string; type: 'expense' | 'income'; amount_cents: number; categoria: string; pagamento: string;
@@ -45,8 +46,8 @@ export default function Assinaturas({recorrentes, sugestoes, mesAtual}: {recorre
   const porMes = gastos.reduce((t, r) => t + r.amount_cents, 0);
   const receitaMes = receitas.reduce((t, r) => t + r.amount_cents, 0);
 
-  const encerrar = (r: Recorrente) => {
-    if (confirm(`Encerrar ${r.description}? ${nomeMes(mesAtual)} ainda conta; a partir do mês que vem, para de lançar.`)) {
+  const encerrar = async (r: Recorrente) => {
+    if (await confirmar(`Encerrar ${r.description}? ${nomeMes(mesAtual)} ainda conta; a partir do mês que vem, para de lançar.`, {titulo: 'Encerrar', confirmar: 'Encerrar', perigo: true})) {
       router.post(`/assinaturas/${r.id}/encerrar`, {ultimo_mes: mesAtual.slice(0, 7)}, opcoes(r.id));
     }
   };
@@ -63,8 +64,8 @@ export default function Assinaturas({recorrentes, sugestoes, mesAtual}: {recorre
       <div className="flex items-center gap-3">
         <p className={`font-bold tabular-nums ${r.type === 'income' ? 'text-emerald-700' : 'text-slate-900'}`}>{r.type === 'income' ? '+ ' : ''}{money(r.amount_cents)}<span className="text-xs font-normal text-slate-400">/mês</span></p>
         {r.ativa
-          ? <button className="btn-plain text-sm flex items-center gap-1.5 disabled:opacity-60" disabled={enviando === r.id} onClick={() => encerrar(r)}><StopCircle size={15}/> Encerrar</button>
-          : <button className="btn-plain text-sm flex items-center gap-1.5 disabled:opacity-60" disabled={enviando === r.id} onClick={() => router.post(`/assinaturas/${r.id}/reativar`, {}, opcoes(r.id))}><RotateCcw size={15}/> Reativar</button>}
+          ? <button className="btn-plain text-sm flex items-center gap-1.5" disabled={enviando === r.id} onClick={() => encerrar(r)}><StopCircle size={15}/> Encerrar</button>
+          : <button className="btn-plain text-sm flex items-center gap-1.5" disabled={enviando === r.id} onClick={() => router.post(`/assinaturas/${r.id}/reativar`, {}, opcoes(r.id))}><RotateCcw size={15}/> Reativar</button>}
       </div>
     </li>
   );
@@ -91,7 +92,7 @@ export default function Assinaturas({recorrentes, sugestoes, mesAtual}: {recorre
             {sugestoes.map(s => (
               <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                 <span className="text-sm"><b className="text-slate-800">{s.description}</b> <span className="text-slate-500">· {money(s.amount_cents)} em {nomeMes(s.start_month)}</span></span>
-                <button className="btn-primary text-sm flex items-center gap-1.5 disabled:opacity-60" disabled={enviando === s.id} onClick={() => router.post(`/assinaturas/${s.id}/tornar-recorrente`, {}, opcoes(s.id))}><Repeat size={15}/> Repetir todo mês</button>
+                <button className="btn-primary text-sm flex items-center gap-1.5" disabled={enviando === s.id} onClick={() => router.post(`/assinaturas/${s.id}/tornar-recorrente`, {}, opcoes(s.id))}><Repeat size={15}/> Repetir todo mês</button>
               </li>
             ))}
           </ul>

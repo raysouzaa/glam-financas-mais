@@ -2,6 +2,7 @@ import React from 'react';
 import {router, useForm, usePage} from '@inertiajs/react';
 import {AlertCircle, AlertTriangle, Check, CreditCard, FileSpreadsheet, Undo2, Upload, X} from 'lucide-react';
 import {Shell, money, Empty} from '../Components/Shell';
+import {confirmar} from '../Components/Confirmar';
 import {Select} from '../Components/Select';
 
 const BASE = '/admin/importar-dividas';
@@ -78,7 +79,11 @@ function Preview({p, cards, categories, defaults}: any) {
       <div className="grid xl:grid-cols-2 gap-5 mt-5">
         <div>
           <h3 className="font-bold mb-2">Por pessoa</h3>
-          <div className="overflow-x-auto border rounded-xl"><table className="table">
+          <ul className="divide-y divide-slate-100 rounded-xl border md:hidden">{p.by_person.map((x: any) => <li key={x.person} className="flex min-h-16 items-center justify-between gap-3 px-4 py-3 text-sm">
+            <span className="min-w-0"><span className="block truncate font-semibold text-slate-800">{x.person}</span><span className="block text-xs text-slate-500">{x.rows} compra(s) · {money(x.total_cents)} na planilha</span></span>
+            <span className="shrink-0 text-right"><span className="block text-xs text-slate-500">Novo</span><b className="tabular-nums text-emerald-700">{money(x.new_cents)}</b></span>
+          </li>)}</ul>
+          <div className="hidden overflow-x-auto border rounded-xl md:block"><table className="table">
             <thead><tr>{['Pessoa', 'Compras', 'Total na planilha', 'Novo'].map(h => <th key={h} className="font-semibold">{h}</th>)}</tr></thead>
             <tbody className="divide-y">{p.by_person.map((x: any) => <tr key={x.person}><td className="font-semibold">{x.person}</td><td>{x.rows}</td><td>{money(x.total_cents)}</td><td className="text-emerald-700 font-semibold">{money(x.new_cents)}</td></tr>)}</tbody>
           </table></div>
@@ -99,7 +104,20 @@ function Preview({p, cards, categories, defaults}: any) {
             <button key={k} type="button" role="radio" aria-checked={filtro === k} onClick={() => setFiltro(k)} className="seg-item px-3">{l}</button>)}
         </div>}
       </div>
-      <div className="mt-2 overflow-x-auto border rounded-xl max-h-[28rem] overflow-y-auto"><table className="table">
+      <ul className="mt-2 max-h-[28rem] divide-y divide-slate-100 overflow-y-auto rounded-xl border md:hidden">{rows.map((r: any) => {
+        const [label, tone] = STATUS[r.status];
+        return <li key={r.id} className={`min-h-16 px-4 py-3 text-sm ${r.status === 'new' ? '' : 'text-slate-400'}`}>
+          <div className="flex items-start justify-between gap-3">
+            <span className="min-w-0"><span className="block truncate font-semibold">{r.description}</span><span className="block text-xs text-slate-500">{r.person} · linha {r.line}</span></span>
+            <b className="shrink-0 tabular-nums">{money(r.amount_cents)}</b>
+          </div>
+          <div className="mt-1 flex items-center justify-between gap-3 text-xs text-slate-500">
+            <span className="capitalize">{r.installments > 1 ? `${r.installments}x de ${money(r.monthly_cents)} · ${mes(r.start_month)} → ${mes(r.end_month)}` : `À vista · ${mes(r.start_month)}`}</span>
+            <span className={`badge shrink-0 whitespace-nowrap ${tone}`}>{label}</span>
+          </div>
+        </li>;
+      })}</ul>
+      <div className="mt-2 hidden overflow-x-auto border rounded-xl max-h-[28rem] overflow-y-auto md:block"><table className="table">
         <thead className="sticky top-0 z-[1]"><tr>{['Linha', 'Pessoa', 'Descrição', 'Valor total', 'Parcelas', 'Meses', 'Situação'].map(h => <th key={h} className="font-semibold whitespace-nowrap">{h}</th>)}</tr></thead>
         <tbody className="divide-y">{rows.map((r: any) => {
           const [label, tone] = STATUS[r.status];
@@ -110,7 +128,7 @@ function Preview({p, cards, categories, defaults}: any) {
             <td className="whitespace-nowrap">{money(r.amount_cents)}</td>
             <td className="whitespace-nowrap">{r.installments > 1 ? `${r.installments}x de ${money(r.monthly_cents)}` : 'À vista'}</td>
             <td className="whitespace-nowrap capitalize">{r.installments > 1 ? `${mes(r.start_month)} → ${mes(r.end_month)}` : mes(r.start_month)}</td>
-            <td><span className={`text-xs rounded-full px-2.5 py-1 whitespace-nowrap ${tone}`}>{label}</span></td>
+            <td><span className={`badge whitespace-nowrap ${tone}`}>{label}</span></td>
           </tr>;
         })}</tbody>
       </table></div>
@@ -134,7 +152,7 @@ function Preview({p, cards, categories, defaults}: any) {
         <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-3">
           <p className="text-xs text-slate-500">Cada compra nova vira uma despesa no cartão, já dividida nas parcelas a partir do mês de início.</p>
           {errors?.file && <p className="error-msg mt-0 text-sm"><AlertCircle size={14} className="shrink-0"/>{errors.file}</p>}
-          <button type="submit" className="btn-primary flex items-center gap-2 disabled:opacity-50" disabled={f.processing || !p.counts.new}>
+          <button type="submit" className="btn-primary flex items-center gap-2" disabled={f.processing || !p.counts.new}>
             <Check size={18}/> {p.counts.new ? `Importar ${p.counts.new} compra(s)` : 'Nada novo para importar'}
           </button>
         </div>
@@ -145,8 +163,8 @@ function Preview({p, cards, categories, defaults}: any) {
 
 export default function CardDebts({imports, preview, cards, categories, defaults}: any) {
   const {errors} = usePage<any>().props;
-  const undo = (i: any) => {
-    if (window.confirm(`Desfazer a importação de ${dataHora(i.created_at)}? Os ${i.created_count} lançamento(s) criados serão removidos (ficam registrados na auditoria).`))
+  const undo = async (i: any) => {
+    if (await confirmar(`Desfazer a importação de ${dataHora(i.created_at)}? Os ${i.created_count} lançamento(s) criados serão removidos (ficam registrados na auditoria).`, {titulo: 'Desfazer importação', confirmar: 'Desfazer', perigo: true}))
       router.delete(`${BASE}/${i.id}`, {preserveScroll: true});
   };
   return <Shell title="Importar dívidas do cartão" subtitle="Envie a planilha de compras no cartão e as parcelas são lançadas mês a mês">
@@ -162,7 +180,7 @@ export default function CardDebts({imports, preview, cards, categories, defaults
         </div>
       </div>
       <div className="flex items-center gap-3"><span className="font-bold text-lg">{money(Number(i.total_cents))}</span>
-        <button className="p-2 rounded-lg text-rose-600 hover:bg-rose-50 disabled:opacity-40 disabled:hover:bg-transparent" disabled={i.locked} title={i.locked ? 'Há parcelas marcadas como pagas' : 'Desfazer importação'} onClick={() => undo(i)}><Undo2 size={18}/></button>
+        <button type="button" className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-rose-600 hover:bg-rose-50 disabled:cursor-not-allowed disabled:text-slate-300 disabled:hover:bg-transparent" aria-label={i.locked ? 'Há parcelas marcadas como pagas' : 'Desfazer importação'} disabled={i.locked} title={i.locked ? 'Há parcelas marcadas como pagas' : 'Desfazer importação'} onClick={() => undo(i)}><Undo2 size={18}/></button>
       </div>
     </div>)}</div>
     {!imports.length && <div className="panel"><Empty>Nenhuma importação feita ainda.</Empty></div>}

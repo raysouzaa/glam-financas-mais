@@ -4,6 +4,7 @@ import {AlertCircle, X} from 'lucide-react';
 import {money} from './Shell';
 import {CampoDinheiro} from './CampoDinheiro';
 import {DatePicker} from './DatePicker';
+import {confirmar} from './Confirmar';
 import {hoje} from './fatura';
 
 type Pagamento = {id: string; amount_cents: number; paid_on: string; notes?: string | null};
@@ -41,8 +42,8 @@ export function ModalPagamento({parcela, descricao, receita, recorrente, totalPa
     e.preventDefault();
     f.post(`/parcelas/${parcela.id}/pagamentos`, {preserveScroll: true, preserveState: true, onSuccess: onClose});
   };
-  const desfazer = () => {
-    if (!window.confirm(`Desfazer ${parcela.payments && parcela.payments.length > 1 ? `os ${parcela.payments.length} pagamentos` : 'o pagamento'} desta parcela? Ela volta a ficar em aberto.`)) return;
+  const desfazer = async () => {
+    if (!(await confirmar(`Desfazer ${parcela.payments && parcela.payments.length > 1 ? `os ${parcela.payments.length} pagamentos` : 'o pagamento'} desta parcela? Ela volta a ficar em aberto.`, {titulo: receita ? 'Desfazer recebimentos' : 'Desfazer pagamentos', confirmar: 'Desfazer', perigo: true}))) return;
     router.patch(`/parcelas/${parcela.id}`, {paid: false}, {preserveScroll: true, preserveState: true, onSuccess: onClose});
   };
 
