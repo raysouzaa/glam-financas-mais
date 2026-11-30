@@ -61,20 +61,21 @@ class FinanceController {
   * - quemMeDeve: o que esta conta lançou para cada Pessoa dela (fora a Pessoa que é a própria usuária);
   * - oQueDevo: o que outras contas lançaram para mim (vínculo por CPF aceito), por conta que lançou.
   * "aberto" é tudo o que falta pagar; "mes" e "proximo" são as parcelas em aberto deste mês e do próximo.
+  * Com ?mes=AAAA-MM, conta só as parcelas que vencem naquele mês.
   */
  private function dividasPorPessoa(Request $r):array{
-  $uid=$this->uid($r);$cpf=preg_replace('/\D/','',(string)$r->user()->cpf);
+  $uid=$this->uid($r);$filtro=preg_match('/^\d{4}-(0[1-9]|1[0-2])$/',(string)$r->query('mes'))?$r->query('mes').'-01':null;$cpf=preg_replace('/\D/','',(string)$r->user()->cpf);
   $mes=now()->startOfMonth()->toDateString();$proximo=now()->startOfMonth()->addMonth()->toDateString();
   $somas="SUM(CASE WHEN NOT i.paid THEN i.amount_cents ELSE 0 END) as aberto,SUM(CASE WHEN NOT i.paid AND i.due_month='$mes' THEN i.amount_cents ELSE 0 END) as mes,"
    ."SUM(CASE WHEN NOT i.paid AND i.due_month='$proximo' THEN i.amount_cents ELSE 0 END) as proximo,SUM(CASE WHEN i.paid THEN i.amount_cents ELSE 0 END) as pago,"
    ."COUNT(DISTINCT t.id) as lancamentos,MAX(CASE WHEN NOT i.paid THEN i.due_month END) as ate";
   $item=fn($l)=>['id'=>(string)$l->id,'nome'=>$l->nome,'aberto'=>(int)$l->aberto,'mes'=>(int)$l->mes,'proximo'=>(int)$l->proximo,'pago'=>(int)$l->pago,'lancamentos'=>(int)$l->lancamentos,'ate'=>$l->ate?substr((string)$l->ate,0,10):null];
-  $quemMeDeve=$this->parcelas($r)->join('people as p','p.id','=','t.person_id')->where('t.user_id',$uid)->where('t.type','expense')
+  $quemMeDeve=$this->parcelas($r)->when($filtro,fn($q)=>$q->where('i.due_month',$filtro))->join('people as p','p.id','=','t.person_id')->where('t.user_id',$uid)->where('t.type','expense')
    ->when($cpf!=='',fn($q)=>$q->where(fn($w)=>$w->whereNull('p.cpf')->orWhere('p.cpf','<>',$cpf)))
    ->selectRaw("p.id,p.name as nome,$somas")->groupBy('p.id','p.name')->orderByDesc('aberto')->orderBy('p.name')->get()->map($item)->values();
-  $oQueDevo=$this->parcelas($r)->join('users as u','u.id','=','t.user_id')->where('t.user_id','<>',$uid)->where('t.type','expense')
+  $oQueDevo=$this->parcelas($r)->when($filtro,fn($q)=>$q->where('i.due_month',$filtro))->join('users as u','u.id','=','t.user_id')->where('t.user_id','<>',$uid)->where('t.type','expense')
    ->selectRaw("u.id,u.name as nome,$somas")->groupBy('u.id','u.name')->orderByDesc('aberto')->orderBy('u.name')->get()->map($item)->values();
-  return ['quemMeDeve'=>$quemMeDeve,'oQueDevo'=>$oQueDevo,'mes'=>$mes,'proximo'=>$proximo];
+  return ['quemMeDeve'=>$quemMeDeve,'oQueDevo'=>$oQueDevo,'mes'=>$mes,'proximo'=>$proximo,'filtro'=>$filtro];
  }
  /** Itens por página na lista de lançamentos. */
  private const POR_PAGINA=30;

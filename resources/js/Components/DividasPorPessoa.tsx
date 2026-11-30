@@ -2,17 +2,38 @@ import React from 'react';
 import {router} from '@inertiajs/react';
 import {ArrowDownLeft, ArrowUpRight, ChevronRight, Users} from 'lucide-react';
 import {money} from './Shell';
-import {nomeMes} from './fatura';
+import {nomeMes, hoje} from './fatura';
+import {SeletorMes} from './SeletorMes';
 
 type Item = {id: string; nome: string; aberto: number; mes: number; proximo: number; pago: number; lancamentos: number; ate: string | null};
-export type Dividas = {quemMeDeve: Item[]; oQueDevo: Item[]; mes: string; proximo: string};
+export type Dividas = {quemMeDeve: Item[]; oQueDevo: Item[]; mes: string; proximo: string; filtro: string | null};
 
 /** Abre a lista de lançamentos já filtrada por aquela pessoa (ou pela conta que lançou), em todos os períodos. */
+// A lista filtra pelo mês de início do lançamento, então um parcelado antigo sumiria num mês filtrado: abre sempre todos.
 function verLancamentos(filtro: {pessoa?: string; dono?: string}) {
   router.get(window.location.pathname, {kind: 'transactions', periodo: 'todos', ...filtro});
 }
 
-function Cartao({item, lado, mes, proximo}: {item: Item; lado: 'recebo' | 'pago'; mes: string; proximo: string}) {
+/** Troca o mês da aba (?mes=AAAA-MM; sem nada = todos os meses), mantendo o resto da URL. */
+function irMes(mes: string | null) {
+  const q = new URLSearchParams(window.location.search);
+  mes ? q.set('mes', mes) : q.delete('mes');
+  router.get(window.location.pathname, Object.fromEntries(q), {preserveState: true, preserveScroll: true, replace: true});
+}
+
+function FiltroMes({filtro}: {filtro: string | null}) {
+  return (
+    <div className="mb-5 flex flex-wrap items-center gap-2">
+      <select className="field w-auto py-2" aria-label="Período" value={filtro ? 'mes' : 'todos'} onChange={e => irMes(e.target.value === 'mes' ? hoje().slice(0, 7) : null)}>
+        <option value="todos">Todos os meses</option>
+        <option value="mes">Um mês</option>
+      </select>
+      {filtro && <SeletorMes aria-label="Mês" className="w-60" value={filtro.slice(0, 7)} onChange={m => irMes(m)}/>}
+    </div>
+  );
+}
+
+function Cartao({item, lado, mes, proximo, filtro}: {item: Item; lado: 'recebo' | 'pago'; mes: string; proximo: string; filtro: string | null}) {
   const total = item.aberto + item.pago;
   const quitado = item.aberto === 0;
   return (
@@ -33,7 +54,7 @@ function Cartao({item, lado, mes, proximo}: {item: Item; lado: 'recebo' | 'pago'
         </div>
       </div>
 
-      {!quitado && (
+      {!quitado && !filtro && (
         <dl className="mt-4 grid grid-cols-2 gap-2 text-sm">
           <div className="rounded-xl bg-slate-50 px-3 py-2"><dt className="text-xs text-slate-500">{nomeMes(mes)}</dt><dd className="font-semibold tabular-nums text-slate-800">{money(item.mes)}</dd></div>
           <div className="rounded-xl bg-slate-50 px-3 py-2"><dt className="text-xs text-slate-500">{nomeMes(proximo)}</dt><dd className="font-semibold tabular-nums text-slate-800">{money(item.proximo)}</dd></div>
@@ -43,7 +64,7 @@ function Cartao({item, lado, mes, proximo}: {item: Item; lado: 'recebo' | 'pago'
       <div className="mt-4">
         <div className="flex justify-between text-xs text-slate-500">
           <span>Já pago: <b className="font-semibold text-slate-700">{money(item.pago)}</b> de {money(total)}</span>
-          {item.ate && !quitado && <span>até {nomeMes(item.ate)}</span>}
+          {item.ate && !quitado && !filtro && <span>até {nomeMes(item.ate)}</span>}
         </div>
         <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-slate-200"><span className="block h-full rounded-full bg-emerald-500" style={{width: `${total ? item.pago / total * 100 : 0}%`}}/></span>
       </div>
@@ -69,7 +90,7 @@ function Secao({titulo, descricao, icone, itens, lado, dividas}: {titulo: string
         <p className="text-sm text-slate-500">Em aberto: <b className={`tabular-nums ${lado === 'recebo' ? 'text-slate-900' : 'text-rose-600'}`}>{money(aberto)}</b></p>
       </div>
       <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-        {itens.map(i => <Cartao key={i.id} item={i} lado={lado} mes={dividas.mes} proximo={dividas.proximo}/>)}
+        {itens.map(i => <Cartao key={i.id} item={i} lado={lado} mes={dividas.mes} proximo={dividas.proximo} filtro={dividas.filtro}/>)}
       </ul>
     </section>
   );
@@ -81,6 +102,7 @@ function Secao({titulo, descricao, icone, itens, lado, dividas}: {titulo: string
  */
 export function DividasPorPessoa({dividas}: {dividas: Dividas}) {
   if (!dividas.quemMeDeve.length && !dividas.oQueDevo.length) {
+    if (dividas.filtro) return <><FiltroMes filtro={dividas.filtro}/><div className="panel px-6 py-10 text-center text-sm text-slate-500">Nenhuma dívida com outras pessoas em {nomeMes(dividas.filtro)}.</div></>;
     return (
       <div className="panel flex flex-col items-center px-6 py-10 text-center">
         <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-brand-700"><Users size={22}/></span>
@@ -90,6 +112,7 @@ export function DividasPorPessoa({dividas}: {dividas: Dividas}) {
     );
   }
   return <>
+    <FiltroMes filtro={dividas.filtro}/>
     <Secao titulo="Quem te deve" descricao="Despesas que você lançou para outras pessoas" lado="recebo" itens={dividas.quemMeDeve} dividas={dividas}
       icone={<span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-700"><ArrowDownLeft size={18}/></span>}/>
     <Secao titulo="O que você deve" descricao="Despesas que outras pessoas lançaram para você" lado="pago" itens={dividas.oQueDevo} dividas={dividas}
