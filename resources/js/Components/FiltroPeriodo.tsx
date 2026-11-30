@@ -2,6 +2,8 @@ import React from 'react';
 import {router} from '@inertiajs/react';
 import {CalendarDays} from 'lucide-react';
 import {SeletorMes} from './SeletorMes';
+import {Select} from './Select';
+import {DatePicker} from './DatePicker';
 import {hoje} from './fatura';
 
 type Periodo = {mes?: string; ano?: string; de?: string; ate?: string; periodo?: string; todos?: string};
@@ -35,25 +37,20 @@ export function FiltroPeriodo({periodo}: {periodo: Periodo}) {
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <label className="flex items-center gap-2 text-sm text-slate-500">
+      <div className="flex items-center gap-2 text-sm text-slate-500">
         <CalendarDays size={16}/>
-        <select className="field w-auto py-2" aria-label="Período" value={modo} onChange={e => trocarModo(e.target.value as Modo)}>
-          <option value="todos">Todos os períodos</option>
-          <option value="mes">Um mês</option>
-          <option value="ano">Um ano</option>
-          <option value="datas">Entre datas</option>
-        </select>
-      </label>
+        <Select className="w-48" aria-label="Período" titulo="Período" value={modo} onChange={v => trocarModo(v as Modo)}
+          options={[['todos', 'Todos os períodos'], ['mes', 'Um mês'], ['ano', 'Um ano'], ['datas', 'Entre datas']]}/>
+      </div>
       {modo === 'mes' && <SeletorMes aria-label="Mês" className="w-60" value={periodo.mes} onChange={m => ir({mes: m})}/>}
       {modo === 'ano' && (
-        <select className="field w-28 py-2" aria-label="Ano" value={periodo.ano} onChange={e => ir({ano: e.target.value})}>
-          {anos.map(a => <option key={a} value={a}>{a}</option>)}
-        </select>
+        <Select className="w-28" busca={false} aria-label="Ano" titulo="Ano" value={periodo.ano} onChange={v => ir({ano: v})}
+          options={anos.map(a => [String(a), String(a)] as const)}/>
       )}
       {modo === 'datas' && <>
-        <input type="date" className="field w-auto py-2" aria-label="De" value={periodo.de || ''} onChange={e => ir({de: e.target.value, ate: periodo.ate})}/>
+        <DatePicker className="w-40" aria-label="De" titulo="De" value={periodo.de} max={periodo.ate || undefined} onChange={v => ir({de: v, ate: periodo.ate})}/>
         <span className="text-sm text-slate-400">até</span>
-        <input type="date" className="field w-auto py-2" aria-label="Até" value={periodo.ate || ''} onChange={e => ir({de: periodo.de, ate: e.target.value})}/>
+        <DatePicker className="w-40" aria-label="Até" titulo="Até" value={periodo.ate} min={periodo.de || undefined} onChange={v => ir({de: periodo.de, ate: v})}/>
       </>}
     </div>
   );

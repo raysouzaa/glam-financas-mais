@@ -2,6 +2,9 @@ import React from 'react';
 import {SeletorMes} from './SeletorMes';
 import {AlertCircle} from 'lucide-react';
 import {CampoDinheiro} from './CampoDinheiro';
+import {Select} from './Select';
+import {DatePicker} from './DatePicker';
+import {Stepper} from './Stepper';
 import {money} from './Shell';
 import {hoje, mesDaCompra, nomeMes, somarMeses} from './fatura';
 
@@ -132,8 +135,11 @@ export function FormLancamento({f, people, categories, cards, accounts}: {f: any
 
   const rotuloMes = rep === 'parcelado' ? (credito ? 'Fatura da 1ª parcela' : 'Início das parcelas (1ª parcela)') : credito ? (rep === 'mensal' ? 'Primeira fatura' : 'Fatura (mês em que você paga)') : rep === 'mensal' ? 'A partir de' : income ? 'Mês do recebimento' : 'Mês';
 
-  const select = (props: any, opcoes: [string, string][], vazio?: string) => (
-    <select className="field" {...props}>{vazio !== undefined && <option value="">{vazio}</option>}{opcoes.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+  // onChange continua recebendo um "evento" ({target:{value}}), como no <select> de antes.
+  // Com `vazio`, a opção vazia continua na lista para poder limpar o campo, menos quando ele é obrigatório.
+  const select = ({value, onChange, required, rotulo, erro}: {value: string; onChange: (e: {target: {value: string}}) => void; required?: boolean; rotulo: string; erro?: string}, opcoes: [string, string][], vazio?: string) => (
+    <Select aria-label={rotulo} titulo={rotulo} required={required} invalido={!!erro} value={value} onChange={v => onChange({target: {value: v}})}
+      placeholder={vazio ?? 'Selecione'} options={vazio !== undefined && !required ? [['', vazio], ...opcoes] : opcoes}/>
   );
 
   return <>
@@ -141,10 +147,10 @@ export function FormLancamento({f, people, categories, cards, accounts}: {f: any
       <input className="field" placeholder={income ? 'Ex.: Salário' : 'Ex.: Mercado do mês'} required value={d.description} onChange={e => f.setData('description', e.target.value)}/>
     </Campo>
     <Campo label={income ? 'Quem recebe' : 'De quem é a despesa'} error={f.errors.person_id}>
-      {select({value: d.person_id || '', onChange: (e: any) => f.setData('person_id', e.target.value || null)}, people.map((p: any) => [p.id, p.name]), 'Eu (lançamento meu)')}
+      {select({rotulo: income ? 'Quem recebe' : 'De quem é a despesa', erro: f.errors.person_id, value: d.person_id || '', onChange: (e: any) => f.setData('person_id', e.target.value || null)}, people.map((p: any) => [p.id, p.name]), 'Eu (lançamento meu)')}
     </Campo>
     <Campo label={income ? 'Tipo de receita' : 'Categoria'} error={f.errors.category_id}>
-      {select({value: d.category_id || '', required: income, onChange: (e: any) => f.setData('category_id', e.target.value || null)}, categories.filter((c: any) => c.type === d.type).map((c: any) => [c.id, c.name]), 'Selecione')}
+      {select({rotulo: income ? 'Tipo de receita' : 'Categoria', erro: f.errors.category_id, value: d.category_id || '', required: income, onChange: (e: any) => f.setData('category_id', e.target.value || null)}, categories.filter((c: any) => c.type === d.type).map((c: any) => [c.id, c.name]), 'Selecione')}
     </Campo>
 
     <Campo className="sm:col-span-2" label="Repetição">
@@ -163,17 +169,17 @@ export function FormLancamento({f, people, categories, cards, accounts}: {f: any
     </Campo>
     {rep === 'parcelado' && (
       <Campo label="Número de parcelas" error={f.errors.installments_count}>
-        <input className="field" type="number" inputMode="numeric" min="2" max="120" required value={d.installments_count} onChange={e => f.setData('installments_count', Number(e.target.value))}/>
+        <Stepper aria-label="Número de parcelas" min={2} max={120} sufixo="x" invalido={!!f.errors.installments_count} value={d.installments_count} onChange={n => f.setData('installments_count', n)}/>
       </Campo>
     )}
     {rep === 'mensal' && (
       <Campo label="Por quanto tempo" error={f.errors.recurring_until}>
-        {select({value: d.duracao || 'sem_fim', onChange: (e: any) => mudar({duracao: e.target.value, recurring_until: e.target.value === 'mes' ? (d.recurring_until || somarMeses(d.start_month, 11)) : ''})}, DURACOES)}
+        {select({rotulo: 'Por quanto tempo', erro: f.errors.recurring_until, value: d.duracao || 'sem_fim', onChange: (e: any) => mudar({duracao: e.target.value, recurring_until: e.target.value === 'mes' ? (d.recurring_until || somarMeses(d.start_month, 11)) : ''})}, DURACOES)}
       </Campo>
     )}
     {temData && (
       <Campo label={income ? 'Data do recebimento' : 'Data da compra'} error={f.errors.purchase_date}>
-        <input className="field" type="date" value={d.purchase_date || ''} onChange={e => mudar({purchase_date: e.target.value}, true)}/>
+        <DatePicker aria-label={income ? 'Data do recebimento' : 'Data da compra'} titulo={income ? 'Data do recebimento' : 'Data da compra'} invalido={!!f.errors.purchase_date} value={d.purchase_date} onChange={v => mudar({purchase_date: v}, true)}/>
       </Campo>
     )}
     {rep === 'mensal' && d.duracao === 'mes' && (
@@ -183,16 +189,16 @@ export function FormLancamento({f, people, categories, cards, accounts}: {f: any
     )}
 
     <Campo label={income ? 'Forma de recebimento' : 'Forma de pagamento'} error={f.errors.payment_method}>
-      {select({value: d.payment_method, onChange: (e: any) => setForma(e.target.value)}, Object.entries(income ? incomeMethods : expenseMethods))}
+      {select({rotulo: income ? 'Forma de recebimento' : 'Forma de pagamento', erro: f.errors.payment_method, value: d.payment_method, onChange: (e: any) => setForma(e.target.value)}, Object.entries(income ? incomeMethods : expenseMethods))}
     </Campo>
     {credito && (
       <Campo label="Cartão de crédito" error={f.errors.credit_card_id}>
-        {select({value: d.credit_card_id || '', onChange: (e: any) => mudar({credit_card_id: e.target.value}, true)}, cards.map((c: any) => [c.id, c.name]), 'Selecione')}
+        {select({rotulo: 'Cartão de crédito', erro: f.errors.credit_card_id, required: true, value: d.credit_card_id || '', onChange: (e: any) => mudar({credit_card_id: e.target.value}, true)}, cards.map((c: any) => [c.id, c.name]), 'Selecione')}
       </Campo>
     )}
     {pelaConta && (
       <Campo label={income ? 'Conta onde recebeu (opcional)' : 'Conta de onde saiu (opcional)'}>
-        {select({value: d.financial_account_id || '', onChange: (e: any) => f.setData('financial_account_id', e.target.value || null)}, accounts.map((a: any) => [a.id, a.name]), 'Selecione')}
+        {select({rotulo: income ? 'Conta onde recebeu (opcional)' : 'Conta de onde saiu (opcional)', value: d.financial_account_id || '', onChange: (e: any) => f.setData('financial_account_id', e.target.value || null)}, accounts.map((a: any) => [a.id, a.name]), 'Selecione')}
       </Campo>
     )}
     {mostrarMes && (

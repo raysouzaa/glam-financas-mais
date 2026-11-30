@@ -1,5 +1,6 @@
 import React from 'react';import {Link,router,useForm} from '@inertiajs/react';import {Plus,Pencil,Trash2,X,Search,ChevronDown,CalendarDays,User,Tag,CreditCard,Users,ChevronLeft,ChevronRight} from 'lucide-react';import {usePage} from '@inertiajs/react';import {Shell,money,Empty,formatCpf} from '../Components/Shell';
 import {SeletorMes} from '../Components/SeletorMes';
+import {Select as Lista} from '../Components/Select';
 import {FormLancamento,valorParaEnviar,repeticaoDe,duracaoDe,lancamentoNovo} from '../Components/FormLancamento';
 import {CampoDinheiro} from '../Components/CampoDinheiro';
 import {FiltroPeriodo} from '../Components/FiltroPeriodo';
@@ -13,7 +14,8 @@ const expenseMethods={credit_card:'Cartão de crédito',debit_card:'Cartão de d
 // Receita não usa cartão: só formas de recebimento.
 const incomeMethods={pix:'Pix',transfer:'Transferência',cash:'Dinheiro',boleto:'Boleto',other:'Outro'};
 function Input({label,error,...props}:any){return <label className="block text-sm"><span className="block mb-1 font-semibold text-slate-600">{label}</span><input className="field" {...props}/>{error&&<span className="block text-red-600 text-xs mt-1">{error}</span>}</label>}
-function Select({label,options,error,empty='Selecione',...props}:any){return <label className="block text-sm"><span className="block mb-1 font-semibold text-slate-600">{label}</span><select className="field" {...props}><option value="">{empty}</option>{options.map((o:any)=><option key={o.id||o.value} value={o.id||o.value}>{o.name||o.label}</option>)}</select>{error&&<span className="block text-red-600 text-xs mt-1">{error}</span>}</label>}
+// onChange continua recebendo um "evento" ({target:{value}}), como no <select> de antes.
+function Select({label,options,error,empty='Selecione',value,onChange}:any){return <div className="block text-sm"><span className="block mb-1 font-semibold text-slate-600">{label}</span><Lista aria-label={label} titulo={label} placeholder={empty} invalido={!!error} value={value} onChange={v=>onChange({target:{value:v}})} options={options.map((o:any)=>[String(o.id||o.value),o.name||o.label] as const)}/>{error&&<span className="error-msg">{error}</span>}</div>}
 // "2026-11-01" -> "nov/2026"
 const mesAno=(v?:string)=>{if(!v)return '';const [a,m]=String(v).slice(0,7).split('-');return `${['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][Number(m)-1]||m}/${a}`};
 const primeiroNome=(n?:string)=>(n||'').trim().split(/\s+/).slice(0,2).join(' ');
