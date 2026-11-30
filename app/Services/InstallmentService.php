@@ -18,7 +18,7 @@ class InstallmentService
             return;
         }
 
-        $previousPaid = $transaction->installments()->where('paid', true)->get()->keyBy('number');
+        $previousPaid = $transaction->installments()->where('paid_cents', '>', 0)->get()->keyBy('number');
         // Não reescrever parcelas pagas; alteração financeira deve ser conciliada antes.
         if ($previousPaid->isNotEmpty()) {
             throw new \DomainException('Existem parcelas pagas. Desmarque-as antes de alterar este lançamento.');
@@ -40,7 +40,8 @@ class InstallmentService
      */
     private function rebuildRecorrente(Transaction $t): void
     {
-        $t->installments()->where('paid', false)->delete();
+        // Meses com algum pagamento (inteiro ou parcial) ficam; os sem pagamento são recriados.
+        $t->installments()->where('paid_cents', 0)->delete();
         $pagos = $t->installments()->get();
         $mesesPagos = $pagos->map(fn ($i) => substr((string) $i->due_month, 0, 10))->all();
 

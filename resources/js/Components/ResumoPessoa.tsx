@@ -5,7 +5,7 @@ import {Bar} from 'react-chartjs-2';
 import {Loader2, X} from 'lucide-react';
 import {money} from './Shell';
 
-type Item = {id: number; description: string; amount_cents: number; paid: boolean; number: number; installments_count: number; recurring: boolean; categoria: string; pagamento: string; dono: string | null};
+type Item = {id: number; description: string; amount_cents: number; paid: boolean; paid_cents?: number; number: number; installments_count: number; recurring: boolean; categoria: string; pagamento: string; dono: string | null};
 type Resumo = {nome: string; pessoa: string | null; month: string; total: number; paid: number; trend: {month: string; total: number}[]; items: Item[]};
 
 const nomeDoMes = (m: string) => {
@@ -88,7 +88,7 @@ export function ResumoPessoa({chave, month: mesInicial, onClose}: {chave: string
                       </div>
                       <div className="text-right shrink-0">
                         <p className="font-semibold tabular-nums text-slate-900">{money(i.amount_cents)}</p>
-                        <p className={`text-xs ${i.paid ? 'text-emerald-700' : 'text-slate-400'}`}>{i.paid ? 'Pago' : 'Em aberto'}</p>
+                        <p className={`text-xs ${i.paid ? 'text-emerald-700' : 'text-slate-400'}`}>{i.paid ? 'Pago' : (i.paid_cents ?? 0) > 0 ? `Pago ${money(i.paid_cents ?? 0)}` : 'Em aberto'}</p>
                       </div>
                     </li>
                   ))}

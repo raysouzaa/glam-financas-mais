@@ -31,7 +31,7 @@ class CardDebtImportController
             ->orderByDesc('i.created_at')->get();
         $paid = DB::table('card_debt_import_items as it')
             ->join('installments as p', 'p.transaction_id', '=', 'it.transaction_id')
-            ->where('p.paid', true)->distinct()->pluck('it.card_debt_import_id')->flip();
+            ->where('p.paid_cents', '>', 0)->distinct()->pluck('it.card_debt_import_id')->flip();
         foreach ($imports as $i) $i->locked = isset($paid[$i->id]);
 
         $last = $imports->first();
@@ -107,7 +107,7 @@ class CardDebtImportController
         $import = DB::table('card_debt_imports')->where('id', $id)->where('user_id', auth()->id())->first();
         abort_unless($import, 404);
         $ids = DB::table('card_debt_import_items')->where('card_debt_import_id', $id)->pluck('transaction_id');
-        if (DB::table('installments')->whereIn('transaction_id', $ids)->where('paid', true)->exists()) {
+        if (DB::table('installments')->whereIn('transaction_id', $ids)->where('paid_cents', '>', 0)->exists()) {
             return back()->withErrors(['delete' => 'Há parcelas desta importação marcadas como pagas. Desmarque-as antes de desfazer.']);
         }
         DB::transaction(function () use ($import, $ids) {

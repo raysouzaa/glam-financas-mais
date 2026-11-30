@@ -37,10 +37,12 @@ Route::middleware('auth')->group(function(){
  Route::get('/rapido',[LancamentoRapidoController::class,'page'])->name('rapido');
  Route::post('/rapido/interpretar',[LancamentoRapidoController::class,'interpretar'])->middleware('throttle:60,1')->name('rapido.interpretar');
  // Cada conta gerencia o próprio financeiro; os controllers conferem o dono (user_id) em toda leitura e escrita.
+ Route::post('/lancamentos/marcar-pagos',[FinanceController::class,'marcarPagos'])->name('transactions.mark-paid');
  Route::post('/lancamentos',[FinanceController::class,'storeTransaction'])->name('transactions.store');
  Route::put('/lancamentos/{transaction}',[FinanceController::class,'updateTransaction'])->name('transactions.update');
  Route::delete('/lancamentos/{transaction}',[FinanceController::class,'destroyTransaction'])->name('transactions.destroy');
  Route::patch('/parcelas/{installment}',[FinanceController::class,'paid'])->name('installments.paid');
+ Route::post('/parcelas/{installment}/pagamentos',[FinanceController::class,'pagamentoParcial'])->name('installments.partial');
  Route::post('/cadastros/{kind}',[FinanceController::class,'storeReference'])->name('references.store');
  Route::put('/cadastros/{kind}/{id}',[FinanceController::class,'updateReference'])->whereUuid('id')->name('references.update');
  Route::delete('/cadastros/{kind}/{id}',[FinanceController::class,'destroyReference'])->whereUuid('id')->name('references.destroy');
