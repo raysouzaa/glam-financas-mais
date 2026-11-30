@@ -57,7 +57,7 @@ class FinanceController {
   ]);
  }
  /**
-  * Dívidas por pessoa (aba "Por pessoa" dos lançamentos), só despesas e somando as parcelas:
+  * Dívidas por pessoa (aba "Dívidas" da tela Pessoas), só despesas e somando as parcelas:
   * - quemMeDeve: o que esta conta lançou para cada Pessoa dela (fora a Pessoa que é a própria usuária);
   * - oQueDevo: o que outras contas lançaram para mim (vínculo por CPF aceito), por conta que lançou.
   * "aberto" é tudo o que falta pagar; "mes" e "proximo" são as parcelas em aberto deste mês e do próximo.
@@ -159,7 +159,9 @@ class FinanceController {
    'categories'=>Category::where('user_id',$uid)->orderBy('name')->get(),
    'accounts'=>FinancialAccount::where('user_id',$uid)->orderBy('name')->get(),
    'cards'=>CreditCard::where('user_id',$uid)->orderBy('name')->get()};
-  $lista=$kind==='transactions'?$this->listaLancamentos($request)+($request->query('visao')==='pessoas'?['dividas'=>$this->dividasPorPessoa($request)]:[]):[];if($kind==='transactions')$rows=$lista['rows'];unset($lista['rows']);
+  $lista=$kind==='transactions'?$this->listaLancamentos($request):[];
+  // Pessoas abre nas dívidas (quem te deve e o que você deve); ?visao=cadastro mostra o cadastro.
+  if($kind==='people'&&$request->query('visao')!=='cadastro')$lista['dividas']=$this->dividasPorPessoa($request);if($kind==='transactions')$rows=$lista['rows'];unset($lista['rows']);
   return Inertia::render('Manage',array_merge($this->references($request),$lista,['kind'=>$kind,'rows'=>$rows,'periodo'=>$request->query('periodo')==='todos'?['todos'=>'1']:($request->hasAny(['mes','ano','de','ate'])?$request->only(['mes','ano','de','ate']):['mes'=>now()->format('Y-m')])]));
  }
  /**
