@@ -1,7 +1,8 @@
 import React from 'react';
 import {router, useForm, usePage} from '@inertiajs/react';
-import {AlertTriangle, Check, CreditCard, FileSpreadsheet, Undo2, Upload, X} from 'lucide-react';
+import {AlertCircle, AlertTriangle, Check, CreditCard, FileSpreadsheet, Undo2, Upload, X} from 'lucide-react';
 import {Shell, money, Empty} from '../Components/Shell';
+import {Select} from '../Components/Select';
 
 const BASE = '/admin/importar-dividas';
 const mes = (d?: string | null) => {
@@ -18,7 +19,7 @@ const STATUS: Record<string, [string, string]> = {
 };
 
 function Field({label, children, error}: {label: string; children: React.ReactNode; error?: string}) {
-  return <label className="block text-sm"><span className="block mb-1 font-semibold text-slate-600">{label}</span>{children}{error && <span className="block text-red-600 text-xs mt-1">{error}</span>}</label>;
+  return <div className="block text-sm"><span className="block mb-1 font-semibold text-slate-600">{label}</span>{children}{error && <span className="error-msg"><AlertCircle size={14} className="shrink-0"/>{error}</span>}</div>;
 }
 
 function Stat({label, value, hint, tone = 'bg-slate-50'}: {label: string; value: React.ReactNode; hint?: React.ReactNode; tone?: string}) {
@@ -42,7 +43,7 @@ function UploadBox() {
       <p className="text-xs text-slate-500 mt-1">Arquivo .xlsx com a aba “Lançamentos” (Pessoa, Descrição, Valor Total, Parcelas e Mês Início). Nada é gravado antes da confirmação.</p>
       <input ref={input} type="file" accept=".xlsx" className="hidden" onChange={e => send(e.target.files?.[0])}/>
     </div>
-    {f.errors.file && <p className="text-red-600 text-sm mt-3">{f.errors.file}</p>}
+    {f.errors.file && <p className="error-msg mt-3 text-sm"><AlertCircle size={14} className="shrink-0"/>{f.errors.file}</p>}
   </div>;
 }
 
@@ -77,39 +78,39 @@ function Preview({p, cards, categories, defaults}: any) {
       <div className="grid xl:grid-cols-2 gap-5 mt-5">
         <div>
           <h3 className="font-bold mb-2">Por pessoa</h3>
-          <div className="overflow-x-auto border rounded-xl"><table className="w-full text-sm text-left">
-            <thead className="bg-slate-50 text-slate-500"><tr>{['Pessoa', 'Compras', 'Total na planilha', 'Novo'].map(h => <th key={h} className="px-4 py-2.5 font-semibold">{h}</th>)}</tr></thead>
-            <tbody className="divide-y">{p.by_person.map((x: any) => <tr key={x.person}><td className="px-4 py-2.5 font-semibold">{x.person}</td><td className="px-4 py-2.5">{x.rows}</td><td className="px-4 py-2.5">{money(x.total_cents)}</td><td className="px-4 py-2.5 text-emerald-700 font-semibold">{money(x.new_cents)}</td></tr>)}</tbody>
+          <div className="overflow-x-auto border rounded-xl"><table className="table">
+            <thead><tr>{['Pessoa', 'Compras', 'Total na planilha', 'Novo'].map(h => <th key={h} className="font-semibold">{h}</th>)}</tr></thead>
+            <tbody className="divide-y">{p.by_person.map((x: any) => <tr key={x.person}><td className="font-semibold">{x.person}</td><td>{x.rows}</td><td>{money(x.total_cents)}</td><td className="text-emerald-700 font-semibold">{money(x.new_cents)}</td></tr>)}</tbody>
           </table></div>
         </div>
         <div>
           <h3 className="font-bold mb-2">Parcelas por mês <span className="text-xs font-normal text-slate-500">(confira com o “Resumo” da planilha)</span></h3>
-          <div className="overflow-x-auto border rounded-xl max-h-80 overflow-y-auto"><table className="w-full text-sm text-left">
-            <thead className="bg-slate-50 text-slate-500 sticky top-0"><tr><th className="px-4 py-2.5 font-semibold">Mês</th>{people.map(n => <th key={n} className="px-4 py-2.5 font-semibold">{n}</th>)}<th className="px-4 py-2.5 font-semibold">Total</th></tr></thead>
-            <tbody className="divide-y">{p.by_month.map((m: any) => <tr key={m.month}><td className="px-4 py-2 capitalize">{mes(m.month)}</td>{people.map(n => <td key={n} className="px-4 py-2">{m.people[n] ? money(m.people[n]) : '—'}</td>)}<td className="px-4 py-2 font-semibold">{money(m.total_cents)}</td></tr>)}</tbody>
+          <div className="overflow-x-auto border rounded-xl max-h-80 overflow-y-auto"><table className="table">
+            <thead className="sticky top-0 z-[1]"><tr><th className="font-semibold">Mês</th>{people.map(n => <th key={n} className="font-semibold">{n}</th>)}<th className="font-semibold">Total</th></tr></thead>
+            <tbody className="divide-y">{p.by_month.map((m: any) => <tr key={m.month}><td className="capitalize">{mes(m.month)}</td>{people.map(n => <td key={n}>{m.people[n] ? money(m.people[n]) : '—'}</td>)}<td className="font-semibold">{money(m.total_cents)}</td></tr>)}</tbody>
           </table></div>
         </div>
       </div>
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
         <h3 className="font-bold">Compras</h3>
-        {p.counts.new > 0 && p.counts.new < p.rows.length && <div className="flex gap-1 text-sm bg-slate-100 rounded-xl p-1">
+        {p.counts.new > 0 && p.counts.new < p.rows.length && <div className="seg grid-cols-2" role="radiogroup" aria-label="Quais compras mostrar">
           {([['new', `Só as novas (${p.counts.new})`], ['all', `Todas (${p.rows.length})`]] as const).map(([k, l]) =>
-            <button key={k} type="button" onClick={() => setFiltro(k)} className={`px-3 py-1.5 rounded-lg ${filtro === k ? 'bg-white shadow-sm font-semibold' : 'text-slate-500'}`}>{l}</button>)}
+            <button key={k} type="button" role="radio" aria-checked={filtro === k} onClick={() => setFiltro(k)} className="seg-item px-3">{l}</button>)}
         </div>}
       </div>
-      <div className="mt-2 overflow-x-auto border rounded-xl max-h-[28rem] overflow-y-auto"><table className="w-full text-sm text-left">
-        <thead className="bg-slate-50 text-slate-500 sticky top-0"><tr>{['Linha', 'Pessoa', 'Descrição', 'Valor total', 'Parcelas', 'Meses', 'Situação'].map(h => <th key={h} className="px-3 py-2.5 font-semibold whitespace-nowrap">{h}</th>)}</tr></thead>
+      <div className="mt-2 overflow-x-auto border rounded-xl max-h-[28rem] overflow-y-auto"><table className="table">
+        <thead className="sticky top-0 z-[1]"><tr>{['Linha', 'Pessoa', 'Descrição', 'Valor total', 'Parcelas', 'Meses', 'Situação'].map(h => <th key={h} className="font-semibold whitespace-nowrap">{h}</th>)}</tr></thead>
         <tbody className="divide-y">{rows.map((r: any) => {
           const [label, tone] = STATUS[r.status];
           return <tr key={r.id} className={r.status === 'new' ? '' : 'text-slate-400'}>
-            <td className="px-3 py-2 text-xs">{r.line}</td>
-            <td className="px-3 py-2 font-semibold">{r.person}</td>
-            <td className="px-3 py-2">{r.description}</td>
-            <td className="px-3 py-2 whitespace-nowrap">{money(r.amount_cents)}</td>
-            <td className="px-3 py-2 whitespace-nowrap">{r.installments > 1 ? `${r.installments}x de ${money(r.monthly_cents)}` : 'À vista'}</td>
-            <td className="px-3 py-2 whitespace-nowrap capitalize">{r.installments > 1 ? `${mes(r.start_month)} → ${mes(r.end_month)}` : mes(r.start_month)}</td>
-            <td className="px-3 py-2"><span className={`text-xs rounded-full px-2.5 py-1 whitespace-nowrap ${tone}`}>{label}</span></td>
+            <td className="text-xs">{r.line}</td>
+            <td className="font-semibold">{r.person}</td>
+            <td>{r.description}</td>
+            <td className="whitespace-nowrap">{money(r.amount_cents)}</td>
+            <td className="whitespace-nowrap">{r.installments > 1 ? `${r.installments}x de ${money(r.monthly_cents)}` : 'À vista'}</td>
+            <td className="whitespace-nowrap capitalize">{r.installments > 1 ? `${mes(r.start_month)} → ${mes(r.end_month)}` : mes(r.start_month)}</td>
+            <td><span className={`text-xs rounded-full px-2.5 py-1 whitespace-nowrap ${tone}`}>{label}</span></td>
           </tr>;
         })}</tbody>
       </table></div>
@@ -122,21 +123,17 @@ function Preview({p, cards, categories, defaults}: any) {
 
       <form onSubmit={save} className="mt-6 border-t pt-5 grid sm:grid-cols-2 gap-4">
         <Field label="Cartão de crédito (opcional)" error={f.errors.credit_card_id}>
-          <select className="field" value={f.data.credit_card_id} onChange={e => f.setData('credit_card_id', e.target.value)}>
-            <option value="">Sem cartão definido</option>
-            {cards.map((c: any) => <option key={c.id} value={c.id}>{c.name}{c.last_four ? ` · final ${c.last_four}` : ''}</option>)}
-          </select>
+          <Select aria-label="Cartão de crédito (opcional)" titulo="Cartão de crédito" invalido={!!f.errors.credit_card_id} value={f.data.credit_card_id} onChange={v => f.setData('credit_card_id', v)}
+            options={[['', 'Sem cartão definido'], ...cards.map((c: any) => [c.id, `${c.name}${c.last_four ? ` · final ${c.last_four}` : ''}`] as const)]}/>
           {!cards.length && <span className="block text-xs text-slate-500 mt-1">Nenhum cartão cadastrado. Dá para cadastrar em Cartões e importar depois.</span>}
         </Field>
         <Field label="Categoria (opcional)" error={f.errors.category_id}>
-          <select className="field" value={f.data.category_id} onChange={e => f.setData('category_id', e.target.value)}>
-            <option value="">Sem categoria</option>
-            {categories.map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
+          <Select aria-label="Categoria (opcional)" titulo="Categoria" invalido={!!f.errors.category_id} value={f.data.category_id} onChange={v => f.setData('category_id', v)}
+            options={[['', 'Sem categoria'], ...categories.map((c: any) => [c.id, c.name] as const)]}/>
         </Field>
         <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-3">
           <p className="text-xs text-slate-500">Cada compra nova vira uma despesa no cartão, já dividida nas parcelas a partir do mês de início.</p>
-          {errors?.file && <p className="text-red-600 text-sm">{errors.file}</p>}
+          {errors?.file && <p className="error-msg mt-0 text-sm"><AlertCircle size={14} className="shrink-0"/>{errors.file}</p>}
           <button type="submit" className="btn-primary flex items-center gap-2 disabled:opacity-50" disabled={f.processing || !p.counts.new}>
             <Check size={18}/> {p.counts.new ? `Importar ${p.counts.new} compra(s)` : 'Nada novo para importar'}
           </button>

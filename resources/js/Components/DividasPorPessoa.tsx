@@ -4,6 +4,7 @@ import {ArrowDownLeft, ArrowUpRight, ChevronRight, Users} from 'lucide-react';
 import {money} from './Shell';
 import {nomeMes, hoje} from './fatura';
 import {SeletorMes} from './SeletorMes';
+import {Select} from './Select';
 
 type Item = {id: string; nome: string; aberto: number; mes: number; proximo: number; pago: number; lancamentos: number; ate: string | null};
 export type Dividas = {quemMeDeve: Item[]; oQueDevo: Item[]; mes: string; proximo: string; filtro: string | null};
@@ -24,10 +25,8 @@ function irMes(mes: string | null) {
 function FiltroMes({filtro}: {filtro: string | null}) {
   return (
     <div className="mb-5 flex flex-wrap items-center gap-2">
-      <select className="field w-auto py-2" aria-label="Período" value={filtro ? 'mes' : 'todos'} onChange={e => irMes(e.target.value === 'mes' ? hoje().slice(0, 7) : null)}>
-        <option value="todos">Todos os meses</option>
-        <option value="mes">Um mês</option>
-      </select>
+      <Select className="w-44" aria-label="Período" titulo="Período" value={filtro ? 'mes' : 'todos'} onChange={v => irMes(v === 'mes' ? hoje().slice(0, 7) : null)}
+        options={[['todos', 'Todos os meses'], ['mes', 'Um mês']]}/>
       {filtro && <SeletorMes aria-label="Mês" className="w-60" value={filtro.slice(0, 7)} onChange={m => irMes(m)}/>}
     </div>
   );

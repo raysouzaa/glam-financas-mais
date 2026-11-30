@@ -22,12 +22,12 @@ export default function ResetPassword({token, email}: {token: string; email: str
   return (
     <AuthCard subtitle="Crie uma nova senha para a sua conta." onSubmit={submit}>
       <label htmlFor="password" className="block text-sm font-semibold mb-2">Nova senha</label>
-      <PasswordInput id="password" className="mb-1" autoComplete="new-password" autoFocus value={f.data.password} onChange={e => { f.setData('password', e.target.value); setLocal({}); }}/>
+      <PasswordInput id="password" className="mb-1" autoComplete="new-password" autoFocus invalido={!!(errors.password || errors.email || errors.token)} value={f.data.password} onChange={e => { f.setData('password', e.target.value); setLocal({}); }}/>
       <RequisitosSenha senha={f.data.password}/>
       <FieldError message={errors.password || errors.email || errors.token}/>
 
       <label htmlFor="password_confirmation" className="block text-sm font-semibold mb-2">Confirme a nova senha</label>
-      <PasswordInput id="password_confirmation" autoComplete="new-password" value={f.data.password_confirmation} onChange={e => { f.setData('password_confirmation', e.target.value); setLocal({}); }}/>
+      <PasswordInput id="password_confirmation" autoComplete="new-password" invalido={!!errors.password_confirmation} value={f.data.password_confirmation} onChange={e => { f.setData('password_confirmation', e.target.value); setLocal({}); }}/>
       <FieldError message={errors.password_confirmation}/>
 
       <button className="btn-primary w-full mt-2" disabled={f.processing}>{f.processing ? 'Salvando…' : 'Salvar nova senha'}</button>

@@ -43,29 +43,29 @@ export default function Register() {
   return (
     <AuthCard subtitle="Crie sua conta. Depois é só confirmar o e-mail que vamos enviar." onSubmit={submit}>
       <label htmlFor="name" className="block text-sm font-semibold mb-2">Nome completo</label>
-      <input id="name" className="field mb-4" type="text" autoComplete="name" autoFocus value={f.data.name} onChange={set('name')}/>
+      <input id="name" className="field mb-4" type="text" autoComplete="name" autoFocus aria-invalid={!!errors.name || undefined} value={f.data.name} onChange={set('name')}/>
       <FieldError message={errors.name}/>
 
       <label htmlFor="email" className="block text-sm font-semibold mb-2">E-mail</label>
-      <input id="email" className="field mb-4" type="email" autoComplete="email" value={f.data.email} onChange={set('email')}/>
+      <input id="email" className="field mb-4" type="email" autoComplete="email" aria-invalid={!!errors.email || undefined} value={f.data.email} onChange={set('email')}/>
       <FieldError message={errors.email}/>
 
       <label htmlFor="cpf" className="block text-sm font-semibold mb-2">CPF</label>
-      <input id="cpf" className="field mb-1" type="text" inputMode="numeric" autoComplete="off" placeholder="000.000.000-00" value={formatCpf(f.data.cpf)} onChange={e => { f.setData('cpf', e.target.value.replace(/\D/g, '').slice(0, 11)); if (local.cpf) setLocal(({cpf: _, ...rest}) => rest); }}/>
+      <input id="cpf" className="field mb-1" type="text" inputMode="numeric" autoComplete="off" aria-invalid={!!errors.cpf || undefined} placeholder="000.000.000-00" value={formatCpf(f.data.cpf)} onChange={e => { f.setData('cpf', e.target.value.replace(/\D/g, '').slice(0, 11)); if (local.cpf) setLocal(({cpf: _, ...rest}) => rest); }}/>
       <p className="text-xs text-slate-400 mb-4">Usamos o CPF para vincular sua conta às suas dívidas cadastradas.</p>
       <FieldError message={errors.cpf}/>
 
       <label htmlFor="password" className="block text-sm font-semibold mb-2">Senha</label>
-      <PasswordInput id="password" className="mb-1" autoComplete="new-password" value={f.data.password} onChange={set('password')}/>
+      <PasswordInput id="password" className="mb-1" autoComplete="new-password" invalido={!!errors.password} value={f.data.password} onChange={set('password')}/>
       <RequisitosSenha senha={f.data.password}/>
       <FieldError message={errors.password}/>
 
       <label htmlFor="password_confirmation" className="block text-sm font-semibold mb-2">Confirme a senha</label>
-      <PasswordInput id="password_confirmation" autoComplete="new-password" value={f.data.password_confirmation} onChange={set('password_confirmation')}/>
+      <PasswordInput id="password_confirmation" autoComplete="new-password" invalido={!!errors.password_confirmation} value={f.data.password_confirmation} onChange={set('password_confirmation')}/>
       <FieldError message={errors.password_confirmation}/>
 
       <label className="mt-2 mb-4 flex items-start gap-3 text-sm text-slate-600">
-        <input type="checkbox" checked={f.data.aceite_termos}
+        <input type="checkbox" checked={f.data.aceite_termos} aria-invalid={!!errors.aceite_termos || undefined}
           onChange={e => { f.setData('aceite_termos', e.target.checked); if (local.aceite_termos) setLocal(({aceite_termos: _, ...rest}) => rest); }}/>
         <span>
           Li e aceito os <a href="/termos" target="_blank" rel="noopener" className="font-semibold text-brand-700 underline">Termos de Uso</a> e

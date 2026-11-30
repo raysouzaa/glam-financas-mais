@@ -1,7 +1,7 @@
 import React from 'react';
 import axios from 'axios';
 import {router} from '@inertiajs/react';
-import {Loader2, X} from 'lucide-react';
+import {AlertCircle, Loader2, X} from 'lucide-react';
 import {money} from './Shell';
 
 type Grupo = {name: string; total: number; qtd: number};
@@ -49,15 +49,15 @@ export function ResumoMes({month, onClose}: {month: string; onClose: () => void}
   const receitas = dados?.items.filter(i => i.type === 'income') ?? [];
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/60 p-3 sm:p-6 flex items-center justify-center" onMouseDown={e => e.target === e.currentTarget && onClose()}>
-      <div className="bg-white rounded-2xl w-full max-w-3xl shadow-2xl max-h-[92vh] flex flex-col" role="dialog" aria-modal="true" aria-label={`Resumo de ${nomeDoMes(month)}`}>
+    <div className="modal-backdrop z-50" onMouseDown={e => e.target === e.currentTarget && onClose()}>
+      <div className="modal sm:max-w-3xl max-h-[92vh] flex flex-col" role="dialog" aria-modal="true" aria-label={`Resumo de ${nomeDoMes(month)}`}>
         <div className="flex items-center justify-between p-5 border-b">
           <h2 className="font-bold text-lg">{nomeDoMes(month)}</h2>
-          <button onClick={onClose} aria-label="Fechar"><X/></button>
+          <button onClick={onClose} aria-label="Fechar" className="flex h-11 w-11 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100"><X/></button>
         </div>
 
         <div className="overflow-auto p-5">
-          {erro && <p className="text-sm text-red-600">Não consegui carregar o resumo deste mês. Tente de novo.</p>}
+          {erro && <p className="error-msg mt-0 text-sm"><AlertCircle size={14} className="shrink-0"/>Não consegui carregar o resumo deste mês. Tente de novo.</p>}
           {!dados && !erro && <p className="flex items-center gap-2 text-sm text-slate-500"><Loader2 size={16} className="animate-spin"/> Carregando…</p>}
           {dados && <>
             <div className="grid grid-cols-3 gap-3 mb-5">

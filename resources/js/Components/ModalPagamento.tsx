@@ -3,6 +3,7 @@ import {router, useForm} from '@inertiajs/react';
 import {AlertCircle, X} from 'lucide-react';
 import {money} from './Shell';
 import {CampoDinheiro} from './CampoDinheiro';
+import {DatePicker} from './DatePicker';
 import {hoje} from './fatura';
 
 type Pagamento = {id: string; amount_cents: number; paid_on: string; notes?: string | null};
@@ -91,10 +92,10 @@ export function ModalPagamento({parcela, descricao, receita, recorrente, totalPa
                   <CampoDinheiro required value={f.data.valor} onChange={v => f.setData('valor', v)} invalido={!!f.errors.valor}/>
                   {f.errors.valor && <span className="error-msg"><AlertCircle size={14} className="shrink-0"/>{f.errors.valor}</span>}
                 </label>
-                <label className="block"><span className="label">Data</span>
-                  <input type="date" className="field" max={hoje()} aria-invalid={!!f.errors.data || undefined} value={f.data.data} onChange={e => f.setData('data', e.target.value)}/>
+                <div className="block"><span className="label">Data</span>
+                  <DatePicker aria-label="Data" titulo="Data" max={hoje()} invalido={!!f.errors.data} value={f.data.data} onChange={v => f.setData('data', v)}/>
                   {f.errors.data && <span className="error-msg"><AlertCircle size={14} className="shrink-0"/>{f.errors.data}</span>}
-                </label>
+                </div>
               </div>
               <label className="block"><span className="label">Observação <span className="font-normal text-slate-400">(opcional)</span></span>
                 <input className="field" maxLength={255} placeholder="Ex.: Pix da Maria" value={f.data.obs} onChange={e => f.setData('obs', e.target.value)}/>

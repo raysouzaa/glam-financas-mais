@@ -125,8 +125,8 @@ export default function Anual({ano, meses, categorias, receitas, pagamentos, pes
         </div>
         {!categorias.length ? <Empty>Nenhuma despesa em {ano}.</Empty> : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="bg-slate-50 text-slate-500">
+            <table className="table">
+              <thead>
                 <tr>
                   <th className="sticky left-0 bg-slate-50 px-5 py-3 text-left font-semibold">Categoria</th>
                   {MESES.map(m => <th key={m} className="px-2 py-3 text-right font-semibold">{m}</th>)}

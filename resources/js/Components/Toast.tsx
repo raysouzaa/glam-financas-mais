@@ -25,7 +25,7 @@ export function Toasts({flash, chave}: {flash: {success?: string | null; error?:
   }, [chave]);
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-4 z-[60] flex flex-col items-center gap-2 px-4 sm:inset-x-auto sm:right-6 sm:bottom-6 sm:items-end" aria-live="polite">
+    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-[60] flex flex-col items-center gap-2 px-4 sm:inset-x-auto sm:right-6 sm:items-end lg:bottom-6" aria-live="polite">
       {avisos.map(a => (
         <div key={a.id} role={a.tipo === 'erro' ? 'alert' : 'status'}
           className={`pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-xl border px-4 py-3 text-sm shadow-lg animate-[aparecer_.2s_ease-out] ${a.tipo === 'erro' ? 'border-rose-200 bg-rose-50 text-rose-800' : 'border-emerald-200 bg-white text-slate-800'}`}>
