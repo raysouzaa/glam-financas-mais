@@ -87,8 +87,9 @@ export function FormLancamento({f, people, categories, cards, accounts}: {f: any
   const credito = !income && d.payment_method === 'credit_card';
   const pelaConta = PELA_CONTA.includes(d.payment_method);
   const temData = rep !== 'mensal';
-  // O mês só precisa ser escolhido à mão no crédito (fatura), no "Todo mês" e em lançamento antigo sem data.
-  const mostrarMes = credito || rep === 'mensal' || !d.purchase_date;
+  // O mês é escolhido à mão no crédito (fatura), no parcelado (a cobrança pode começar depois da compra),
+  // no "Todo mês" e em lançamento antigo sem data; fora disso sai da data.
+  const mostrarMes = credito || rep === 'parcelado' || rep === 'mensal' || !d.purchase_date;
 
   // Data, forma de pagamento ou cartão mudaram: recalcula o mês (no crédito, o da fatura).
   const recalcular = (n: any) => {
@@ -128,7 +129,7 @@ export function FormLancamento({f, people, categories, cards, accounts}: {f: any
     : rep === 'parcelado' ? (d.modo_valor === 'parcela' ? 'Valor de cada parcela' : 'Valor total da compra')
     : income ? 'Valor recebido' : 'Valor';
 
-  const rotuloMes = credito ? (rep === 'mensal' ? 'Primeira fatura' : 'Fatura (mês em que você paga)') : rep === 'mensal' ? 'A partir de' : income ? 'Mês do recebimento' : 'Mês';
+  const rotuloMes = rep === 'parcelado' ? (credito ? 'Fatura da 1ª parcela' : 'Início das parcelas (1ª parcela)') : credito ? (rep === 'mensal' ? 'Primeira fatura' : 'Fatura (mês em que você paga)') : rep === 'mensal' ? 'A partir de' : income ? 'Mês do recebimento' : 'Mês';
 
   const select = (props: any, opcoes: [string, string][], vazio?: string) => (
     <select className="field" {...props}>{vazio !== undefined && <option value="">{vazio}</option>}{opcoes.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
@@ -196,7 +197,8 @@ export function FormLancamento({f, people, categories, cards, accounts}: {f: any
     {mostrarMes && (
       <Campo label={rotuloMes} error={f.errors.start_month}
         nota={credito && cartao?.closing_day ? <>Pelo fechamento do {cartao.name} (dia {cartao.closing_day}{cartao.due_day ? `, vence dia ${cartao.due_day}` : ''}). Pode mudar se precisar.</>
-          : credito && cartao ? 'Cadastre o dia de fechamento do cartão para a fatura ser calculada sozinha.' : undefined}>
+          : credito && cartao ? 'Cadastre o dia de fechamento do cartão para a fatura ser calculada sozinha.'
+          : rep === 'parcelado' ? 'Vem da data da compra. Mude se a cobrança começar em outro mês.' : undefined}>
         <SeletorMes aria-label={rotuloMes} value={d.start_month?.slice(0, 7)} onChange={m => f.setData('start_month', m + '-01')} invalido={!!f.errors.start_month}/>
       </Campo>
     )}

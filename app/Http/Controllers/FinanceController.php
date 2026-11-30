@@ -1,9 +1,10 @@
 <?php
 namespace App\Http\Controllers;
-use App\Models\{Person,Category,CreditCard,FinancialAccount,Transaction,Installment};
+use App\Models\{Person,Category,CreditCard,FinancialAccount,Transaction,Installment,User};
 use App\Services\{Audit,InstallmentService};
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use App\Support\Cpf;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -55,6 +56,26 @@ class FinanceController {
    'items'=>$itens->map(fn($i)=>['id'=>$i->id,'description'=>$i->description,'type'=>$i->type,'amount_cents'=>(int)$i->amount_cents,'paid'=>(bool)$i->paid,'number'=>(int)$i->number,'installments_count'=>(int)$i->installments_count,'recurring'=>(bool)$i->recurring,'categoria'=>$i->categoria,'pessoa'=>$i->pessoa,'pagamento'=>$i->payment_method==='credit_card'?($i->cartao?:'Crédito'):($formas[$i->payment_method]??'Outro'),'mine'=>(int)$i->user_id===$uid])->values(),
   ]);
  }
+ /**
+  * Dívidas por pessoa (aba "Por pessoa" dos lançamentos), só despesas e somando as parcelas:
+  * - quemMeDeve: o que esta conta lançou para cada Pessoa dela (fora a Pessoa que é a própria usuária);
+  * - oQueDevo: o que outras contas lançaram para mim (vínculo por CPF aceito), por conta que lançou.
+  * "aberto" é tudo o que falta pagar; "mes" e "proximo" são as parcelas em aberto deste mês e do próximo.
+  */
+ private function dividasPorPessoa(Request $r):array{
+  $uid=$this->uid($r);$cpf=preg_replace('/\D/','',(string)$r->user()->cpf);
+  $mes=now()->startOfMonth()->toDateString();$proximo=now()->startOfMonth()->addMonth()->toDateString();
+  $somas="SUM(CASE WHEN NOT i.paid THEN i.amount_cents ELSE 0 END) as aberto,SUM(CASE WHEN NOT i.paid AND i.due_month='$mes' THEN i.amount_cents ELSE 0 END) as mes,"
+   ."SUM(CASE WHEN NOT i.paid AND i.due_month='$proximo' THEN i.amount_cents ELSE 0 END) as proximo,SUM(CASE WHEN i.paid THEN i.amount_cents ELSE 0 END) as pago,"
+   ."COUNT(DISTINCT t.id) as lancamentos,MAX(CASE WHEN NOT i.paid THEN i.due_month END) as ate";
+  $item=fn($l)=>['id'=>(string)$l->id,'nome'=>$l->nome,'aberto'=>(int)$l->aberto,'mes'=>(int)$l->mes,'proximo'=>(int)$l->proximo,'pago'=>(int)$l->pago,'lancamentos'=>(int)$l->lancamentos,'ate'=>$l->ate?substr((string)$l->ate,0,10):null];
+  $quemMeDeve=$this->parcelas($r)->join('people as p','p.id','=','t.person_id')->where('t.user_id',$uid)->where('t.type','expense')
+   ->when($cpf!=='',fn($q)=>$q->where(fn($w)=>$w->whereNull('p.cpf')->orWhere('p.cpf','<>',$cpf)))
+   ->selectRaw("p.id,p.name as nome,$somas")->groupBy('p.id','p.name')->orderByDesc('aberto')->orderBy('p.name')->get()->map($item)->values();
+  $oQueDevo=$this->parcelas($r)->join('users as u','u.id','=','t.user_id')->where('t.user_id','<>',$uid)->where('t.type','expense')
+   ->selectRaw("u.id,u.name as nome,$somas")->groupBy('u.id','u.name')->orderByDesc('aberto')->orderBy('u.name')->get()->map($item)->values();
+  return ['quemMeDeve'=>$quemMeDeve,'oQueDevo'=>$oQueDevo,'mes'=>$mes,'proximo'=>$proximo];
+ }
  /** Itens por página na lista de lançamentos. */
  private const POR_PAGINA=30;
  /**
@@ -65,6 +86,10 @@ class FinanceController {
  private function listaLancamentos(Request $r):array{
   $busca=trim(mb_substr((string)$r->query('busca'),0,100));$tipo=in_array($r->query('tipo'),['expense','income'],true)?$r->query('tipo'):'todos';
   $base=$this->filtroPeriodo($this->visiveis(Transaction::query(),$r,'transactions'),$r);
+  // Vindo de "Dívidas por pessoa": ?pessoa= (Pessoa da própria conta) ou ?dono= (conta que lançou para mim).
+  $uid=$this->uid($r);$filtroNome=null;
+  if(Str::isUuid((string)$r->query('pessoa'))&&($p=Person::where('user_id',$uid)->find($r->query('pessoa')))){$base->where('transactions.user_id',$uid)->where('person_id',$p->id);$filtroNome=$p->name;}
+  elseif(ctype_digit((string)$r->query('dono'))&&(int)$r->query('dono')!==$uid&&($u=User::find((int)$r->query('dono')))){$base->where('transactions.user_id',$u->id);$filtroNome=$u->name;}
   if($busca!==''){$like='%'.addcslashes($busca,'%_\\').'%';$base->where(fn($w)=>$w->where('description','ilike',$like)
    ->orWhereHas('person',fn($q)=>$q->where('name','ilike',$like))->orWhereHas('category',fn($q)=>$q->where('name','ilike',$like))
    ->orWhereHas('owner',fn($q)=>$q->where('name','ilike',$like)));}
@@ -73,7 +98,7 @@ class FinanceController {
   if($tipo!=='todos')$base->where('type',$tipo);
   $pagina=$base->with(['person','category','creditCard','financialAccount','installments'=>fn($q)=>$q->orderBy('number'),'owner:id,name'])
    ->orderByRaw('COALESCE(purchase_date,start_month) DESC')->orderByDesc('created_at')->orderBy('id')->paginate(self::POR_PAGINA,['*'],'pagina');
-  return ['rows'=>$this->ocultarDadosDoDono($pagina->getCollection(),$r)->values(),'resumo'=>$resumo,'filtros'=>['busca'=>$busca,'tipo'=>$tipo],
+  return ['rows'=>$this->ocultarDadosDoDono($pagina->getCollection(),$r)->values(),'resumo'=>$resumo,'filtros'=>['busca'=>$busca,'tipo'=>$tipo,'pessoa'=>$filtroNome?($r->query('pessoa')?:null):null,'dono'=>$filtroNome&&!$r->query('pessoa')?(int)$r->query('dono'):null,'nome'=>$filtroNome],
    'pagina'=>['atual'=>$pagina->currentPage(),'ultima'=>$pagina->lastPage(),'total'=>$pagina->total(),'de'=>$pagina->firstItem(),'ate'=>$pagina->lastItem()]];
  }
  /**
@@ -134,7 +159,7 @@ class FinanceController {
    'categories'=>Category::where('user_id',$uid)->orderBy('name')->get(),
    'accounts'=>FinancialAccount::where('user_id',$uid)->orderBy('name')->get(),
    'cards'=>CreditCard::where('user_id',$uid)->orderBy('name')->get()};
-  $lista=$kind==='transactions'?$this->listaLancamentos($request):[];if($kind==='transactions')$rows=$lista['rows'];unset($lista['rows']);
+  $lista=$kind==='transactions'?$this->listaLancamentos($request)+($request->query('visao')==='pessoas'?['dividas'=>$this->dividasPorPessoa($request)]:[]):[];if($kind==='transactions')$rows=$lista['rows'];unset($lista['rows']);
   return Inertia::render('Manage',array_merge($this->references($request),$lista,['kind'=>$kind,'rows'=>$rows,'periodo'=>$request->query('periodo')==='todos'?['todos'=>'1']:($request->hasAny(['mes','ano','de','ate'])?$request->only(['mes','ano','de','ate']):['mes'=>now()->format('Y-m')])]));
  }
  /**
