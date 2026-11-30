@@ -48,7 +48,7 @@ Antes de mexer em qualquer tela, leia [design/README.md](design/README.md) (toke
 - Nada de `<select>` nativo: use `<Select>` (desktop: listbox, mobile: bottom sheet). Datas: `<DatePicker>`. Número de parcelas: `<Stepper>`.
 - Todo campo tem estados de hover, foco (borda brand-700 + anel brand-100 de 3px), erro (`aria-invalid`, vermelho, mensagem em `.error-msg`) e desabilitado. Pendência é âmbar.
 - Componentes: [Select.tsx](resources/js/Components/Select.tsx) (`options: [valor, rótulo][]`, busca a partir de 8 opções), [DatePicker.tsx](resources/js/Components/DatePicker.tsx) (`AAAA-MM-DD`, atalhos Hoje/Ontem) e [Stepper.tsx](resources/js/Components/Stepper.tsx) (`min`, `max`, `sufixo`). Os dois primeiros abrem um painel abaixo do campo no computador e o bottom sheet `Folha` no celular ([Suspenso.tsx](resources/js/Components/Suspenso.tsx), `useTelaPequena()` = abaixo de `sm`). Erro com a prop `invalido` (vira `aria-invalid`).
-- Abaixo de `lg`: `<BottomNav>` no `Shell.tsx` (Início, Lançamentos, Lançar, Cartões, Mais).
+- Abaixo de `lg`: `<BottomNav>` no `Shell.tsx` (Início, Lançamentos, Lançar, Cartões, Mais) no lugar do hambúrguer; "Mais" abre a `Folha` com o resto do menu (`maisLinks`, Meu perfil e, para admin, os links de sistema). O menu lateral só existe a partir de `lg`, o `<main>` tem `pb-24 lg:pb-0` e os avisos (`Toast`) sobem para ficar acima da barra.
 - Não mude textos, rotas nem regras de negócio ao aplicar o visual.
 
 ### Invariantes do domínio
