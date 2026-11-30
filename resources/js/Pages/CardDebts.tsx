@@ -2,6 +2,7 @@ import React from 'react';
 import {router, useForm, usePage} from '@inertiajs/react';
 import {AlertTriangle, Check, CreditCard, FileSpreadsheet, Undo2, Upload, X} from 'lucide-react';
 import {Shell, money, Empty} from '../Components/Shell';
+import {Select} from '../Components/Select';
 
 const BASE = '/admin/importar-dividas';
 const mes = (d?: string | null) => {
@@ -18,7 +19,7 @@ const STATUS: Record<string, [string, string]> = {
 };
 
 function Field({label, children, error}: {label: string; children: React.ReactNode; error?: string}) {
-  return <label className="block text-sm"><span className="block mb-1 font-semibold text-slate-600">{label}</span>{children}{error && <span className="block text-red-600 text-xs mt-1">{error}</span>}</label>;
+  return <div className="block text-sm"><span className="block mb-1 font-semibold text-slate-600">{label}</span>{children}{error && <span className="error-msg">{error}</span>}</div>;
 }
 
 function Stat({label, value, hint, tone = 'bg-slate-50'}: {label: string; value: React.ReactNode; hint?: React.ReactNode; tone?: string}) {
@@ -122,17 +123,13 @@ function Preview({p, cards, categories, defaults}: any) {
 
       <form onSubmit={save} className="mt-6 border-t pt-5 grid sm:grid-cols-2 gap-4">
         <Field label="Cartão de crédito (opcional)" error={f.errors.credit_card_id}>
-          <select className="field" value={f.data.credit_card_id} onChange={e => f.setData('credit_card_id', e.target.value)}>
-            <option value="">Sem cartão definido</option>
-            {cards.map((c: any) => <option key={c.id} value={c.id}>{c.name}{c.last_four ? ` · final ${c.last_four}` : ''}</option>)}
-          </select>
+          <Select aria-label="Cartão de crédito (opcional)" titulo="Cartão de crédito" invalido={!!f.errors.credit_card_id} value={f.data.credit_card_id} onChange={v => f.setData('credit_card_id', v)}
+            options={[['', 'Sem cartão definido'], ...cards.map((c: any) => [c.id, `${c.name}${c.last_four ? ` · final ${c.last_four}` : ''}`] as const)]}/>
           {!cards.length && <span className="block text-xs text-slate-500 mt-1">Nenhum cartão cadastrado. Dá para cadastrar em Cartões e importar depois.</span>}
         </Field>
         <Field label="Categoria (opcional)" error={f.errors.category_id}>
-          <select className="field" value={f.data.category_id} onChange={e => f.setData('category_id', e.target.value)}>
-            <option value="">Sem categoria</option>
-            {categories.map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
+          <Select aria-label="Categoria (opcional)" titulo="Categoria" invalido={!!f.errors.category_id} value={f.data.category_id} onChange={v => f.setData('category_id', v)}
+            options={[['', 'Sem categoria'], ...categories.map((c: any) => [c.id, c.name] as const)]}/>
         </Field>
         <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-3">
           <p className="text-xs text-slate-500">Cada compra nova vira uma despesa no cartão, já dividida nas parcelas a partir do mês de início.</p>

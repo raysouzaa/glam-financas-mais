@@ -13,7 +13,7 @@ const simples = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowe
  * Teclado: ↑ ↓ Home End movem, Enter escolhe, Esc fecha.
  * Com `name`, envia o valor num campo escondido (para formulários HTML comuns).
  */
-export function Select({value, onChange, options, placeholder = 'Selecione', invalido = false, pendente = false, disabled = false, className = '', id, name, required, titulo, 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledby}: {
+export function Select({value, onChange, options, placeholder = 'Selecione', invalido = false, pendente = false, busca: comBuscaProp, disabled = false, className = '', id, name, required, titulo, 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledby}: {
   value: string | number | null | undefined;
   onChange: (valor: string) => void;
   options: readonly OpcaoSelect[];
@@ -21,6 +21,8 @@ export function Select({value, onChange, options, placeholder = 'Selecione', inv
   invalido?: boolean;
   /** Falta escolher (âmbar): não é erro, só pendência. */
   pendente?: boolean;
+  /** Força mostrar (true) ou esconder (false) a busca; padrão: a partir de 8 opções. */
+  busca?: boolean;
   disabled?: boolean;
   className?: string;
   id?: string;
@@ -42,7 +44,7 @@ export function Select({value, onChange, options, placeholder = 'Selecione', inv
   const campoBusca = React.useRef<HTMLInputElement>(null);
   const base = React.useId();
   const listaId = `${base}-lista`;
-  const comBusca = options.length >= 8;
+  const comBusca = comBuscaProp ?? options.length >= 8;
 
   const filtradas = React.useMemo(() => {
     const termo = simples(busca.trim());
@@ -160,7 +162,8 @@ export function Select({value, onChange, options, placeholder = 'Selecione', inv
         <ChevronDown size={16} className={`shrink-0 transition-transform ${disabled ? 'text-slate-300' : 'text-slate-500'} ${aberto ? 'rotate-180' : ''}`}/>
       </button>
 
-      {aberto && !pequena && <div className="listbox">{buscaCampo}{opcoes}</div>}
+      {/* preventDefault: dentro de um <label>, o clique na lista reabriria o campo. */}
+      {aberto && !pequena && <div className="listbox" onClick={e => e.preventDefault()}>{buscaCampo}{opcoes}</div>}
       {aberto && pequena && (
         <Folha titulo={titulo ?? ariaLabel ?? placeholder} onFechar={() => fechar(true)}>
           {buscaCampo}
