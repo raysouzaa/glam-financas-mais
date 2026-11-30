@@ -13,12 +13,14 @@ const simples = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowe
  * Teclado: ↑ ↓ Home End movem, Enter escolhe, Esc fecha.
  * Com `name`, envia o valor num campo escondido (para formulários HTML comuns).
  */
-export function Select({value, onChange, options, placeholder = 'Selecione', invalido = false, disabled = false, className = '', id, name, required, titulo, 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledby}: {
+export function Select({value, onChange, options, placeholder = 'Selecione', invalido = false, pendente = false, disabled = false, className = '', id, name, required, titulo, 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledby}: {
   value: string | number | null | undefined;
   onChange: (valor: string) => void;
   options: readonly OpcaoSelect[];
   placeholder?: string;
   invalido?: boolean;
+  /** Falta escolher (âmbar): não é erro, só pendência. */
+  pendente?: boolean;
   disabled?: boolean;
   className?: string;
   id?: string;
@@ -152,7 +154,7 @@ export function Select({value, onChange, options, placeholder = 'Selecione', inv
         aria-labelledby={ariaLabelledby}
         onClick={() => (aberto ? fechar() : abrir())}
         onKeyDown={teclaNoCampo}
-        className={`field flex items-center justify-between gap-2 text-left ${aberto && !pequena ? 'border-brand-700 ring-[3px] ring-brand-100' : ''}`}
+        className={`field flex items-center justify-between gap-2 text-left ${aberto && !pequena ? 'border-brand-700 ring-[3px] ring-brand-100' : pendente && !invalido ? 'border-amber-500 ring-[3px] ring-amber-100' : ''}`}
       >
         <span className={`truncate ${selecionada ? '' : 'text-slate-400'}`}>{selecionada ? selecionada[1] : placeholder}</span>
         <ChevronDown size={16} className={`shrink-0 transition-transform ${disabled ? 'text-slate-300' : 'text-slate-500'} ${aberto ? 'rotate-180' : ''}`}/>
