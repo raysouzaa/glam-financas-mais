@@ -17,14 +17,14 @@ export function SeletorMes({value, onChange, className = '', invalido = false, '
   const inicio = Math.min(hoje.getFullYear() - 5, ano), fim = Math.max(hoje.getFullYear() + 10, ano);
   const anos = Array.from({length: fim - inicio + 1}, (_, i) => inicio + i);
   const mudar = (a: number, m: number) => onChange(`${a}-${String(m).padStart(2, '0')}`);
-  const campo = `field ${invalido ? 'border-red-400' : ''}`;
+  const campo = 'field';
 
   return (
     <div className={`flex gap-2 ${className}`} role="group" aria-label={rotulo}>
-      <select className={`${campo} flex-1 min-w-0`} aria-label={`${rotulo}: mês`} value={mes} onChange={e => mudar(ano, Number(e.target.value))}>
+      <select className={`${campo} flex-1 min-w-0`} aria-invalid={invalido || undefined} aria-label={`${rotulo}: mês`} value={mes} onChange={e => mudar(ano, Number(e.target.value))}>
         {MESES.map((nome, i) => <option key={nome} value={i + 1}>{nome}</option>)}
       </select>
-      <select className={`${campo} w-24 shrink-0`} aria-label={`${rotulo}: ano`} value={ano} onChange={e => mudar(Number(e.target.value), mes)}>
+      <select className={`${campo} w-24 shrink-0`} aria-invalid={invalido || undefined} aria-label={`${rotulo}: ano`} value={ano} onChange={e => mudar(Number(e.target.value), mes)}>
         {anos.map(a => <option key={a} value={a}>{a}</option>)}
       </select>
     </div>
